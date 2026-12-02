@@ -1,5 +1,12 @@
 CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
+Versión 2.24.0
+
+QUÉ CAMBIÓ EN LA VERSIÓN 2.24.0
+- PDF de la tarjeta diaria: si existe la imagen del reporte de viento de ese día (la guarda el
+  plan de llenado en viento/historial/AAAA-MM-DD.png desde el 02/12/2026), se agrega como una
+  hoja después de la tarjeta y antes de las plantas pintadas. Si no existe, la tarjeta sale igual.
+
 Versión 2.23.0
 
 QUÉ CAMBIÓ EN LA VERSIÓN 2.23.0

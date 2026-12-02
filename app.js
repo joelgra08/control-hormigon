@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "2.23.0";
+const APP_VERSION = "2.24.0";
 
 const state = {
   miPerfil: null, // { nombre, puesto, rol } de la persona logueada
@@ -2283,6 +2283,8 @@ function ordenarTiposHormigon(obj) {
 // elementos por m2 y sin mortero.
 // Hormigón teórico total de la obra (Basamento + Torre), en m3: base del % de avance.
 // Torre 8.405 + Basamento 2.963 (Basamento = Basamento I + II + Viga perimetral).
+// Imágenes del reporte de viento archivadas por día en el repo del plan de llenado.
+const VIENTO_HISTORIAL_URL = "https://joelgra08.github.io/plan-summit/viento/historial/";
 const M3_TEORICO_TORRE = 8405;
 const M3_TEORICO_BASAMENTO = 2963;
 const M3_TEORICO_OBRA = M3_TEORICO_TORRE + M3_TEORICO_BASAMENTO; // 11.368
@@ -3016,6 +3018,24 @@ async function exportarTarjetaDiariaPDF() {
   doc.setFont(undefined, "bold");
   doc.setFontSize(9);
   doc.text(`Supervisor de Terreno${supervisor ? " " + supervisor : ""}`, margin, sigLineY + 5);
+
+  // Reporte de viento del día (imagen archivada por el plan de llenado). Si ese día no hay imagen, no se agrega.
+  try {
+    const vurl = `${VIENTO_HISTORIAL_URL}${state.tarjetaFecha}.png`;
+    const resp = await fetch(vurl, { cache: "no-store" });
+    if (resp.ok) {
+      const blob = await resp.blob();
+      const dataUrl = await new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = ko; fr.readAsDataURL(blob); });
+      const dim = await new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok({ w: im.naturalWidth, h: im.naturalHeight }); im.onerror = ko; im.src = dataUrl; });
+      doc.addPage();
+      const maxW = pageWidth - margin * 2, maxH = doc.internal.pageSize.getHeight() - margin * 2;
+      const k = Math.min(maxW / dim.w, maxH / dim.h);
+      const iw = dim.w * k, ih = dim.h * k;
+      doc.addImage(dataUrl, "PNG", (pageWidth - iw) / 2, margin, iw, ih);
+    }
+  } catch (err) {
+    console.warn("Reporte de viento no incluido en la tarjeta:", err);
+  }
 
   // Plantas de la torre con lo hormigonado ese día pintado (una hoja por nivel).
   // Si el plano no está disponible, la tarjeta sale igual, sin plantas.
