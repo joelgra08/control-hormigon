@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "2.24.0";
+const APP_VERSION = "2.25.0";
 
 const state = {
   miPerfil: null, // { nombre, puesto, rol } de la persona logueada
@@ -1685,6 +1685,17 @@ function onCambioNomenclatura() {
   onCambioAreaOAltura();
 }
 
+// ---------- Probetas repetidas (marcadas con *) ----------
+// r.probetasRepetidas guarda las posiciones repetidas, p. ej. "1,3". El número sigue siendo entero.
+function probetaRepetida(r, n) {
+  return String(r.probetasRepetidas || "").split(",").map((s) => s.trim()).includes(String(n));
+}
+function fmtProbeta(r, n) {
+  const v = r["probeta" + n];
+  if (v === null || v === undefined || v === "") return null;
+  return probetaRepetida(r, n) ? v + "*" : String(v);
+}
+
 // ---------- Probetas automáticas ----------
 function aplicarAutoProbetas() {
   if (!$("#chkAutoProbetas").checked) return;
@@ -1975,6 +1986,7 @@ async function onSubmitRemito(e) {
     probeta1: getInt("probeta1"),
     probeta2: getInt("probeta2"),
     probeta3: getInt("probeta3"),
+    probetasRepetidas: [1, 2, 3].filter((n) => form["rep" + n] && form["rep" + n].checked).join(","),
   };
   await DB.put("remitos", remito);
 
@@ -2021,6 +2033,7 @@ function editarRemito(remitoId) {
   form.probeta1.value = r.probeta1 ?? "";
   form.probeta2.value = r.probeta2 ?? "";
   form.probeta3.value = r.probeta3 ?? "";
+  [1, 2, 3].forEach((n) => { if (form["rep" + n]) form["rep" + n].checked = probetaRepetida(r, n); });
   $("#chkAutoProbetas").checked = false;
 
   $("#formRemitoTitulo").textContent = `Editar remito${r.remitoNro ? " N° " + r.remitoNro : ""}`;
@@ -2719,9 +2732,9 @@ function renderProbetas() {
     tr.appendChild(el("td", {}, r.remitoNro || "-"));
     tr.appendChild(el("td", {}, horm ? `${horm.codigo} (${horm.resistencia})` : "-"));
     tr.appendChild(el("td", {}, [...new Set(elementos)].join(", ") || "-"));
-    tr.appendChild(el("td", {}, r.probeta1 ?? "-"));
-    tr.appendChild(el("td", {}, r.probeta2 ?? "-"));
-    tr.appendChild(el("td", {}, r.probeta3 ?? "-"));
+    tr.appendChild(el("td", {}, fmtProbeta(r, 1) ?? "-"));
+    tr.appendChild(el("td", {}, fmtProbeta(r, 2) ?? "-"));
+    tr.appendChild(el("td", {}, fmtProbeta(r, 3) ?? "-"));
     tbody.appendChild(tr);
   });
 }
@@ -2753,7 +2766,7 @@ function exportarProbetasExcel() {
       "N° Remito": r.remitoNro || "",
       "Tipo de hormigón": horm ? `${horm.codigo} (${horm.resistencia})` : "",
       "Asentamiento (cm)": asent,
-      "N° de probeta": [r.probeta1, r.probeta2, r.probeta3].filter((x) => x !== null && x !== undefined && x !== "").join(" / "),
+      "N° de probeta": [1, 2, 3].map((n) => fmtProbeta(r, n)).filter((x) => x !== null).join(" / "),
       "Bomba": bomba,
       "Elemento(s)": elementos,
       "Tiempo planta-descarga (hs)": tiempo,
@@ -2805,9 +2818,9 @@ function lineaARow(linea) {
     "En obra": r.horaEnObra || "",
     "Descarga": r.horaDescarga || "",
     "Fin descarga": r.horaFinDescarga || "",
-    "Probeta 1": r.probeta1 ?? "",
-    "Probeta 2": r.probeta2 ?? "",
-    "Probeta 3": r.probeta3 ?? "",
+    "Probeta 1": fmtProbeta(r, 1) ?? "",
+    "Probeta 2": fmtProbeta(r, 2) ?? "",
+    "Probeta 3": fmtProbeta(r, 3) ?? "",
   };
 }
 
