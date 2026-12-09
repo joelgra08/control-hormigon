@@ -59,6 +59,7 @@
   <button data-tab="probetas">Probetas</button>
   <button data-tab="personal">Personal</button>
   <button data-tab="hierro">Pedidos de hierro</button>
+  <button data-tab="armaduras">Armaduras Argentinas</button>
   <button data-tab="exportar">Exportar</button>
   <button data-tab="catalogo" class="tab-referencias">Referencias</button>
 </nav>
@@ -793,6 +794,77 @@
     </div>
   </section>
 
+  <!-- ===================== ARMADURAS ARGENTINAS (remitos) ===================== -->
+  <section id="view-armaduras" class="view">
+    <div class="panel solo-puede-agregar">
+      <h2 id="formArmadurasTitulo">Nuevo remito de Armaduras Argentinas</h2>
+      <p class="hint">Registro de lo recibido en obra, remito por remito (cortado y doblado y mallas). Cargá los datos del remito, agregá cada línea y adjuntá el remito escaneado. Los pedidos y las facturas no se cargan acá.</p>
+      <form id="formArmaduras">
+        <h3>Datos del remito</h3>
+        <div class="form-grid wide">
+          <div class="field"><label>Fecha *</label><input type="date" id="arm_fecha" required /></div>
+          <div class="field"><label>Remito N° *</label><input type="text" id="arm_nro" required placeholder="Ej: 3941" /></div>
+          <div class="field"><label>Total del remito (kg)</label><input type="number" step="1" min="0" id="arm_totalKg" placeholder="Si lo dejás vacío, suma las líneas" /></div>
+          <div class="field"><label>Observaciones</label><input type="text" id="arm_observaciones" /></div>
+          <div class="field">
+            <label>Remito escaneado (PDF o imagen)</label>
+            <input type="file" id="arm_archivo" accept="application/pdf,image/*" multiple />
+            <div class="hint" id="armArchivoActual"></div>
+          </div>
+        </div>
+        <h3 style="margin-top:14px">Líneas del remito</h3>
+        <div id="armLineasEmpty" class="empty-state" style="padding:16px">Todavía no agregaste ninguna línea a este remito.</div>
+        <div id="armLineasWrap" class="table-scroll" style="max-height:none;margin-bottom:10px">
+          <table id="tablaArmLineasForm">
+            <thead><tr><th>Ítem</th><th>Pedido</th><th>Nivel</th><th>Detalle</th><th>kg</th><th>Obs.</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="row">
+          <button type="submit" id="btnGuardarArm" class="primary">Guardar remito</button>
+          <button type="button" id="btnCancelarArm" style="display:none">Cancelar edición</button>
+        </div>
+      </form>
+      <h3 style="margin-top:16px" id="armLineaTitulo">Agregar línea</h3>
+      <form id="formArmLinea" onsubmit="return false">
+        <div class="form-grid wide">
+          <div class="field"><label>Ítem *</label>
+            <select id="armL_item"><option value="CyD">Cortado y doblado (CyD)</option><option value="Malla">Malla</option></select></div>
+          <div class="field"><label>N° de pedido (AA)</label><input type="text" id="armL_pedido" placeholder="Ej: 2026-792" /></div>
+          <div class="field"><label>Nivel</label><input type="text" id="armL_nivel" placeholder="Ej: N111" /></div>
+          <div class="field"><label>Detalle *</label><input type="text" id="armL_detalle" placeholder="Ej: Pilares – entrega 3 (parcial 2/2)" /></div>
+          <div class="field"><label>kg *</label><input type="number" step="1" min="0" id="armL_kg" /></div>
+          <div class="field"><label>Observaciones</label><input type="text" id="armL_obs" /></div>
+        </div>
+        <div class="row">
+          <button type="button" id="btnAgregarArmLinea" class="primary">+ Agregar línea</button>
+          <button type="button" id="btnCancelarArmLinea" style="display:none">Cancelar</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="row between"><h2>Remitos recibidos</h2></div>
+      <div id="armNoDisponible" class="empty-state" style="display:none">Falta correr el script de Supabase (<b>27_armaduras_remitos.sql</b>) para guardar los remitos de Armaduras Argentinas.</div>
+      <div class="row" style="margin-bottom:14px">
+        <div class="field"><label>Desde</label><input type="date" id="armDesde" /></div>
+        <div class="field"><label>Hasta</label><input type="date" id="armHasta" /></div>
+        <div class="field"><label>Ítem</label>
+          <select id="armFiltroItem"><option value="">Todos</option><option value="CyD">CyD</option><option value="Malla">Malla</option></select></div>
+        <div class="field"><label>Nivel</label><input type="text" id="armFiltroNivel" placeholder="Ej: N111" style="max-width:110px" /></div>
+        <div class="field" style="justify-content:flex-end"><button id="btnLimpiarArm" class="ghost">Limpiar filtros</button></div>
+      </div>
+      <div id="armResumen" class="hint" style="margin-bottom:10px"></div>
+      <div id="armEmpty" class="empty-state">Todavía no hay remitos de Armaduras Argentinas cargados para esta obra.</div>
+      <div id="tablaArmWrap" class="table-scroll cards-movil">
+        <table id="tablaArm">
+          <thead><tr><th>Fecha</th><th>Remito</th><th>Líneas</th><th>kg</th><th>Remito</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <!-- ===================== REFERENCIAS (antes "Catálogo") ===================== -->
   <section id="view-catalogo" class="view">
     <div class="panel">
@@ -971,6 +1043,7 @@
 <script src="auth.js"></script>
 <script src="programacion.js"></script>
 <script src="plandia.js"></script>
+<script src="armaduras.js"></script>
 <script src="planta.js"></script>
 <script src="escanear.js"></script>
 <script src="app.js"></script>

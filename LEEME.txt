@@ -1,5 +1,14 @@
 CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
+Versión 2.27.0
+
+QUÉ CAMBIÓ EN LA VERSIÓN 2.27.0
+- Nueva pestaña "Armaduras Argentinas": registro de los remitos recibidos (cortado y doblado y mallas),
+  una fila por remito con sus líneas (ítem, pedido de AA, nivel, detalle, kg), el total del remito
+  (se marca si no coincide con la suma de las líneas) y el remito escaneado adjunto. Resumen de kg
+  por ítem y filtros por fecha, ítem y nivel. No lleva pedidos ni facturas.
+  Requiere correr en Supabase el script 27_armaduras_remitos.sql (crea la tabla armaduras_remitos).
+
 Versión 2.24.0
 
 QUÉ CAMBIÓ EN LA VERSIÓN 2.24.0

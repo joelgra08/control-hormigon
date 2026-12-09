@@ -5,12 +5,14 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "2.26.0";
+const APP_VERSION = "2.27.0";
 
 const state = {
   miPerfil: null, // { nombre, puesto, rol } de la persona logueada
   obraId: null,
   planDia: [],
+  armaduras: [],          // remitos de Armaduras Argentinas (líneas y archivos dentro de cada remito)
+  armadurasDisponible: true,
   planFecha: null,
   obras: [],
   catalogo: { elementos: [], hormigones: [], proveedores: [], cuadrillas: [], colocacion: [], equipos: [] },
@@ -248,6 +250,7 @@ async function loadObraData(obraId) {
     g("personalMensual"), g("personal"), g("pedidosHierro"), g("pedidoHierroLineas"),
     cargarProgramacion(obraId),
     cargarPlanDia(obraId),
+    cargarArmaduras(obraId),
   ]);
   state.catalogo.elementos = elementos;
   state.catalogo.hormigones = hormigones;
@@ -275,13 +278,14 @@ function snapshotCache() {
     programacionDisponible: state.programacionDisponible, planDia: state.planDia,
     planDiaDisponible: state.planDiaDisponible, planRemitos: state.planRemitos,
     planRemitosDisponible: state.planRemitosDisponible,
+    armaduras: state.armaduras, armadurasDisponible: state.armadurasDisponible,
   };
 }
 
 function aplicarCache(c) {
   ["obras", "catalogo", "remitos", "lineas", "diasExtra", "personalMensual", "personal", "pedidosHierro",
     "pedidoHierroLineas", "programacion", "programacionDisponible", "planDia", "planDiaDisponible",
-    "planRemitos", "planRemitosDisponible"].forEach((k) => { if (c[k] !== undefined) state[k] = c[k]; });
+    "planRemitos", "planRemitosDisponible", "armaduras", "armadurasDisponible"].forEach((k) => { if (c[k] !== undefined) state[k] = c[k]; });
   state.obraId = c.obraId;
 }
 
@@ -496,6 +500,8 @@ function renderAll() {
   renderHierro();
   renderProgramacion();
   renderPlanDia();
+  armResetForm();
+  renderArmaduras();
 }
 
 // ---------- Tabs ----------
@@ -725,6 +731,7 @@ function bindGlobalHandlers() {
   // Programación de hormigón
   bindProgramacionHandlers();
   bindPlanDiaHandlers();
+  bindArmadurasHandlers();
 }
 
 function openObraModal(obra) {
@@ -796,6 +803,7 @@ async function borrarObra(obraId) {
   if (state.programacionDisponible) stores.push("programacion");
   if (state.planDiaDisponible) stores.push("planDia");
   if (state.planRemitosDisponible) stores.push("planRemitos");
+  if (state.armadurasDisponible) stores.push("armadurasRemitos");
   for (const s of stores) {
     const all = await DB.getAll(s);
     for (const item of all.filter((x) => x.obraId === obraId)) await DB.delete(s, item.id);
@@ -3598,7 +3606,7 @@ function base64ToBlob(dataUrl) {
 // La tabla de programación se agregó en la versión 2.1: si todavía no fue
 // creada en el servidor, se saltea para no romper la copia de seguridad.
 function storesParaBackup() {
-  return Object.keys(STORES).filter((s) => s !== "programacion" || state.programacionDisponible);
+  return Object.keys(STORES).filter((s) => (s !== "programacion" || state.programacionDisponible) && (s !== "armadurasRemitos" || state.armadurasDisponible));
 }
 
 async function exportarBackupJSON() {

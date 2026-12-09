@@ -40,6 +40,7 @@ const STORES = {
   programacion: "programacion",
   planDia: "plan_dia",
   planRemitos: "plan_remitos",
+  armadurasRemitos: "armaduras_remitos",
   config: null, // ver nota arriba: vive en localStorage, no en Supabase
 };
 
