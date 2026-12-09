@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "2.25.0";
+const APP_VERSION = "2.26.0";
 
 const state = {
   miPerfil: null, // { nombre, puesto, rol } de la persona logueada
@@ -131,7 +131,7 @@ async function migrarRemitosLegacy(obraId) {
   if (!esAdmin()) return;
   // Compatibilidad: si quedó algún remito del formato viejo (todo en un solo
   // registro, sin líneas separadas), lo partimos en encabezado + 1 línea.
-  const remitosCrudos = await DB.getAll("remitos");
+  const remitosCrudos = await DB.getAllObra("remitos", obraId);
   const legacy = remitosCrudos.filter((r) => r.obraId === obraId && (r.elementoId !== undefined || r.volumen !== undefined));
   for (const r of legacy) {
     const linea = {
@@ -183,13 +183,13 @@ async function migrarRemitosLegacy(obraId) {
 // real del nuevo catálogo — así no se pierde ni se desordena nada.
 async function asegurarCatalogoEquipos(obraId) {
   if (!esAdmin()) return;
-  const existentes = (await DB.getAll("catalogoEquipos")).filter((e) => e.obraId === obraId);
+  const existentes = (await DB.getAllObra("catalogoEquipos", obraId));
   if (existentes.length > 0) return;
   const nuevos = catalogoEquiposBase().map((e) => ({ ...e, obraId }));
   await DB.bulkPut("catalogoEquipos", nuevos);
   const porRol = {};
   nuevos.forEach((e) => { porRol[e.rol] = e.id; });
-  const personalObra = (await DB.getAll("personal")).filter((p) => p.obraId === obraId);
+  const personalObra = (await DB.getAllObra("personal", obraId));
   for (const p of personalObra) {
     if (porRol[p.equipo]) {
       p.equipo = porRol[p.equipo];
@@ -205,7 +205,7 @@ async function asegurarCatalogoEquipos(obraId) {
 // ya existe, aunque sea en false) no se vuelve a tocar.
 async function migrarFlagsElementos(obraId) {
   if (!esAdmin()) return;
-  const elementos = (await DB.getAll("catalogoElementos")).filter((e) => e.obraId === obraId);
+  const elementos = (await DB.getAllObra("catalogoElementos", obraId));
   for (const e of elementos) {
     if (e.permiteModificado !== undefined && e.pagaPorM2 !== undefined) continue;
     const nombre = (e.nombre || "").toLowerCase();
@@ -222,47 +222,95 @@ async function migrarFlagsElementos(obraId) {
 // vacía la primera vez que alguien entra.
 async function asegurarCatalogoBase(obraId) {
   if (!esAdmin()) return;
-  const elementos = (await DB.getAll("catalogoElementos")).filter((e) => e.obraId === obraId);
+  const elementos = (await DB.getAllObra("catalogoElementos", obraId));
   if (elementos.length > 0) return;
   await seedObraCatalogoSummit(obraId);
 }
 
-async function loadObraData(obraId) {
+// Los 4 chequeos de compatibilidad corren una sola vez por navegador y obra.
+async function correrMigraciones(obraId) {
+  if (!esAdmin()) return;
+  const marca = "ch_mig_v1_" + obraId;
+  try { if (localStorage.getItem(marca)) return; } catch (e) { /* sin storage */ }
   await migrarRemitosLegacy(obraId);
   await asegurarCatalogoBase(obraId);
   await asegurarCatalogoEquipos(obraId);
   await migrarFlagsElementos(obraId);
+  try { localStorage.setItem(marca, "1"); } catch (e) { /* sin storage */ }
+}
+
+async function loadObraData(obraId) {
+  await correrMigraciones(obraId);
+  const g = (store) => DB.getAllObra(store, obraId);
   const [elementos, hormigones, proveedores, cuadrillas, colocacion, equipos, remitos, lineas, diasExtra, personalMensual, personal, pedidosHierro, pedidoHierroLineas] = await Promise.all([
-    DB.getAll("catalogoElementos"),
-    DB.getAll("catalogoHormigones"),
-    DB.getAll("catalogoProveedores"),
-    DB.getAll("catalogoCuadrillas"),
-    DB.getAll("catalogoColocacion"),
-    DB.getAll("catalogoEquipos"),
-    DB.getAll("remitos"),
-    DB.getAll("remitoLineas"),
-    DB.getAll("diasExtra"),
-    DB.getAll("personalMensual"),
-    DB.getAll("personal"),
-    DB.getAll("pedidosHierro"),
-    DB.getAll("pedidoHierroLineas"),
+    g("catalogoElementos"), g("catalogoHormigones"), g("catalogoProveedores"), g("catalogoCuadrillas"),
+    g("catalogoColocacion"), g("catalogoEquipos"), g("remitos"), g("remitoLineas"), g("diasExtra"),
+    g("personalMensual"), g("personal"), g("pedidosHierro"), g("pedidoHierroLineas"),
+    cargarProgramacion(obraId),
+    cargarPlanDia(obraId),
   ]);
-  const f = (arr) => arr.filter((x) => x.obraId === obraId);
-  state.catalogo.elementos = f(elementos);
-  state.catalogo.hormigones = f(hormigones);
-  state.catalogo.proveedores = f(proveedores);
-  state.catalogo.cuadrillas = f(cuadrillas);
-  state.catalogo.colocacion = f(colocacion);
-  state.catalogo.equipos = f(equipos);
-  state.remitos = f(remitos).sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
-  state.lineas = lineas.filter((l) => byId(state.remitos, l.remitoId) || l.obraId === obraId);
-  state.diasExtra = f(diasExtra);
-  state.personalMensual = f(personalMensual);
-  state.personal = f(personal);
-  state.pedidosHierro = f(pedidosHierro);
-  state.pedidoHierroLineas = pedidoHierroLineas.filter((l) => byId(state.pedidosHierro, l.pedidoId) || l.obraId === obraId);
-  await cargarProgramacion(obraId);
-  await cargarPlanDia(obraId);
+  state.catalogo.elementos = elementos;
+  state.catalogo.hormigones = hormigones;
+  state.catalogo.proveedores = proveedores;
+  state.catalogo.cuadrillas = cuadrillas;
+  state.catalogo.colocacion = colocacion;
+  state.catalogo.equipos = equipos;
+  state.remitos = remitos.sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+  state.lineas = lineas;
+  state.diasExtra = diasExtra;
+  state.personalMensual = personalMensual;
+  state.personal = personal;
+  state.pedidosHierro = pedidosHierro;
+  state.pedidoHierroLineas = pedidoHierroLineas;
+  cacheGuardar(snapshotCache());
+}
+
+// ---------- Copia local: abrir al instante y actualizar en segundo plano ----------
+function snapshotCache() {
+  return {
+    v: 1, uid: state.miPerfil && state.miPerfil.id, obraId: state.obraId, obras: state.obras,
+    catalogo: state.catalogo, remitos: state.remitos, lineas: state.lineas, diasExtra: state.diasExtra,
+    personalMensual: state.personalMensual, personal: state.personal, pedidosHierro: state.pedidosHierro,
+    pedidoHierroLineas: state.pedidoHierroLineas, programacion: state.programacion,
+    programacionDisponible: state.programacionDisponible, planDia: state.planDia,
+    planDiaDisponible: state.planDiaDisponible, planRemitos: state.planRemitos,
+    planRemitosDisponible: state.planRemitosDisponible,
+  };
+}
+
+function aplicarCache(c) {
+  ["obras", "catalogo", "remitos", "lineas", "diasExtra", "personalMensual", "personal", "pedidosHierro",
+    "pedidoHierroLineas", "programacion", "programacionDisponible", "planDia", "planDiaDisponible",
+    "planRemitos", "planRemitosDisponible"].forEach((k) => { if (c[k] !== undefined) state[k] = c[k]; });
+  state.obraId = c.obraId;
+}
+
+async function iniciarDesdeCache(cache) {
+  aplicarCache(cache);
+  renderAll();
+  aplicarLogoObra(cache.obraId);
+  bindTabs();
+  bindGlobalHandlers();
+  resetLineaForm();
+  aplicarPermisosUI();
+  refrescarTrasCache().catch((e) => console.error("[Cache] Error al actualizar en segundo plano:", e));
+}
+
+async function refrescarTrasCache() {
+  const antes = JSON.stringify(snapshotCache());
+  await loadObras();
+  if (state.obras.length === 0) return;
+  if (!byId(state.obras, state.obraId)) { await setObraActiva(state.obras[0].id); }
+  else await loadObraData(state.obraId);
+  if (JSON.stringify(snapshotCache()) !== antes) {
+    const editando = state.editingRemitoId || state.editingHierroId || (state.lineasForm && state.lineasForm.length > 0);
+    if (editando) { renderRemitosTable(); renderTarjetaDiaria(); renderResumenMensual(); renderProbetas(); }
+    else renderAll();
+  }
+  suscribirRealtime(state.obraId);
+  aplicarLogoObra(state.obraId);
+  verificarRecordatorioBackup();
+  if (typeof plantaImportarDesdeURL === "function") plantaImportarDesdeURL();
 }
 
 async function setObraActiva(obraId) {
@@ -365,7 +413,7 @@ async function init() {
 
   bindLoginForm();
   supabaseClient.auth.onAuthStateChange((event) => {
-    if (event === "SIGNED_OUT") mostrarLogin();
+    if (event === "SIGNED_OUT") { cacheBorrar(); mostrarLogin(); }
   });
 
   const { data: { session } } = await supabaseClient.auth.getSession();
@@ -383,6 +431,12 @@ async function init() {
 }
 
 async function continuarInicioLuegoDeLogin() {
+  // Si hay una copia local de este usuario, la app se muestra al instante y se actualiza después.
+  const cache = await cacheLeer();
+  if (cache && cache.v === 1 && state.miPerfil && cache.uid === state.miPerfil.id && byId(cache.obras || [], cache.obraId)) {
+    await iniciarDesdeCache(cache);
+    return;
+  }
   await loadObras();
 
   if (state.obras.length === 0) {

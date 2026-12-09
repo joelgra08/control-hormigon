@@ -134,6 +134,30 @@ const DB = {
     return todas.map(rowFromDb);
   },
 
+  // Igual que getAll, pero pide al servidor solo las filas de UNA obra y baja
+  // todas las tandas de 1000 en paralelo (usa el total que informa el servidor).
+  async getAllObra(store, obraId) {
+    if (store === "config") return configGetAll();
+    const table = STORES[store];
+    const TANDA = 1000;
+    const pedir = (desde, conTotal) => supabaseClient.from(table).select("*", conTotal ? { count: "exact" } : {})
+      .eq("obra_id", obraId).order("id", { ascending: true }).range(desde, desde + TANDA - 1);
+    const primera = await pedir(0, true);
+    if (primera.error) { reportDbError(primera.error, `leer ${store}`); return []; }
+    let filas = primera.data || [];
+    const total = primera.count ?? filas.length;
+    if (filas.length === TANDA && total > TANDA) {
+      const pedidos = [];
+      for (let desde = TANDA; desde < total; desde += TANDA) pedidos.push(pedir(desde, false));
+      const resto = await Promise.all(pedidos);
+      for (const r of resto) {
+        if (r.error) { reportDbError(r.error, `leer ${store}`); return []; }
+        filas = filas.concat(r.data || []);
+      }
+    }
+    return filas.map(rowFromDb);
+  },
+
   async get(store, key) {
     if (store === "config") return configGet(key);
     const table = STORES[store];
@@ -207,3 +231,32 @@ const DB = {
     if (error) { reportDbError(error, `vaciar ${store}`); throw error; }
   },
 };
+
+
+// ---------- Copia local de los datos (para abrir la app al instante) ----------
+// Se guarda en IndexedDB una foto de la última obra cargada. Al abrir la app se
+// muestra esa foto enseguida y los datos reales se actualizan en segundo plano.
+function cacheAbrir() {
+  return new Promise((resolve, reject) => {
+    const r = indexedDB.open("ch_cache", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+async function cacheLeer() {
+  try {
+    const db = await cacheAbrir();
+    return await new Promise((resolve) => {
+      const q = db.transaction("kv").objectStore("kv").get("snap");
+      q.onsuccess = () => resolve(q.result || null);
+      q.onerror = () => resolve(null);
+    });
+  } catch (e) { return null; }
+}
+async function cacheGuardar(valor) {
+  try { const db = await cacheAbrir(); db.transaction("kv", "readwrite").objectStore("kv").put(valor, "snap"); } catch (e) { /* sin cache */ }
+}
+async function cacheBorrar() {
+  try { const db = await cacheAbrir(); db.transaction("kv", "readwrite").objectStore("kv").delete("snap"); } catch (e) { /* sin cache */ }
+}
