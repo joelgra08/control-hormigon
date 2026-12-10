@@ -28,7 +28,9 @@ function planCuadrillas() {
   return state.catalogo.cuadrillas.slice().sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), "es"));
 }
 function planCuadrillaPorGrupos(grupos) {
-  return planCuadrillas().find((c) => grupos.includes(c.grupo)) || null;
+  // Se prefiere la cuadrilla "real" y no la "Histórico - ..." (que solo sirve para datos viejos).
+  const lista = planCuadrillas().filter((c) => grupos.includes(c.grupo));
+  return lista.find((c) => !/^hist/i.test(String(c.nombre || "").trim())) || lista[0] || null;
 }
 function planCuadrillaTorre() { return planCuadrillaPorGrupos(["TORRE"]); }
 // Filas viejas (anteriores al cambio) solo traen "zona": se traduce a la cuadrilla de ese grupo.
