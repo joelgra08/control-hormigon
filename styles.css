@@ -814,3 +814,5 @@ tr.hierro-fila { cursor: pointer; }
 /* Ícono ⓘ que despliega los textos explicativos largos */
 .info-btn { display: inline-flex; align-items: center; justify-content: center; margin-left: 8px; padding: 0 6px; min-width: 0; height: 22px; line-height: 1; font-size: 14px; font-weight: 600; border: 1px solid var(--border, #c9d1cc); border-radius: 11px; background: transparent; color: var(--muted, #667); cursor: pointer; vertical-align: middle; }
 .info-btn:hover { background: rgba(0,0,0,.06); }
+
+.globo-info { display: none; position: fixed; z-index: 10000; padding: 10px 12px; border-radius: 8px; background: #26302b; color: #fff; font-size: 13px; line-height: 1.4; font-weight: 400; box-shadow: 0 4px 14px rgba(0,0,0,.25); pointer-events: none; }

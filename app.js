@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "2.27.1";
+const APP_VERSION = "2.27.2";
 
 const state = {
   miPerfil: null, // { nombre, puesto, rol } de la persona logueada
@@ -540,19 +540,42 @@ function renderObraSelector() {
   sel.value = state.obraId;
 }
 
-// Textos explicativos largos: quedan escondidos detrás de un ícono ⓘ (junto al título) que los muestra al tocarlo.
+// Textos explicativos largos: quedan escondidos y se ven en un globo al poner el cursor sobre el ícono ⓘ (en celular, al tocarlo).
 function compactarHints() {
+  let globo = $("#globoInfo");
+  if (!globo) { globo = el("div", { id: "globoInfo", class: "globo-info", role: "tooltip" }); document.body.appendChild(globo); }
+  const mostrar = (btn, texto) => {
+    globo.textContent = texto;
+    globo.style.display = "block";
+    const r = btn.getBoundingClientRect();
+    const w = Math.min(340, window.innerWidth - 16);
+    globo.style.width = w + "px";
+    let left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8));
+    globo.style.left = left + "px";
+    const h = globo.offsetHeight;
+    let top = r.bottom + 8;
+    if (top + h > window.innerHeight - 8 && r.top - h - 8 > 8) top = r.top - h - 8;
+    globo.style.top = top + "px";
+  };
+  const ocultar = () => { globo.style.display = "none"; };
   $all("p.hint").forEach((p) => {
     if (p.dataset.compacto || p.id || p.closest(".modal-backdrop")) return;
-    if (p.textContent.trim().length <= 110) return;
+    const texto = p.textContent.trim();
+    if (texto.length <= 110) return;
     const prev = p.previousElementSibling;
     const host = prev && /^H[23]$/.test(prev.tagName) ? prev : null;
-    const btn = el("button", { type: "button", class: "info-btn", title: "Ver explicación", "aria-label": "Ver explicación" }, "ⓘ");
+    const btn = el("button", { type: "button", class: "info-btn", "aria-label": texto }, "ⓘ");
     p.style.display = "none";
-    btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); p.style.display = p.style.display === "none" ? "" : "none"; });
+    btn.addEventListener("mouseenter", () => mostrar(btn, texto));
+    btn.addEventListener("mouseleave", ocultar);
+    btn.addEventListener("focus", () => mostrar(btn, texto));
+    btn.addEventListener("blur", ocultar);
+    btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); globo.style.display === "block" && globo.textContent === texto ? ocultar() : mostrar(btn, texto); });
     if (host) host.appendChild(btn); else p.parentNode.insertBefore(btn, p);
     p.dataset.compacto = "1";
   });
+  document.addEventListener("click", ocultar);
+  window.addEventListener("scroll", ocultar, true);
 }
 
 function bindGlobalHandlers() {
