@@ -586,7 +586,13 @@
       <p class="hint">Cargá lo que se va a llenar ese día, con los m³ exactos de cada elemento y el hormigón mínimo que pide. A última hora cargás solo los remitos y la app los reparte entre los elementos. Un hormigón más fuerte puede cubrir uno más débil, nunca al revés.</p>
       <div id="planAviso" class="hint" style="display:none;color:#b3413a;font-weight:600"></div>
       <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
-        <div class="field"><label>Día</label><input type="date" id="planFecha" /></div>
+        <div class="plan-nav-dia">
+          <button type="button" id="btnPlanSemAnt" class="ghost" title="Ir al lunes anterior">« Semana</button>
+          <button type="button" id="btnPlanDiaAnt" class="ghost" title="Día anterior">‹ Día</button>
+          <div class="field"><label>Día</label><input type="date" id="planFecha" /></div>
+          <button type="button" id="btnPlanDiaSig" class="ghost" title="Día siguiente">Día ›</button>
+          <button type="button" id="btnPlanSemSig" class="ghost" title="Ir al lunes siguiente">Semana »</button>
+        </div>
         <button type="button" id="btnPlanImportar" class="ghost">Importar desde Excel</button>
         <input type="file" id="planArchivo" accept=".xlsx,.xls,.csv" style="display:none" />
         <button type="button" id="btnPlanModelo" class="ghost">Descargar planilla modelo</button>

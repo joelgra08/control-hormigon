@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.7
+- Plan del día: botones para moverse de fecha. "‹ Día" y "Día ›" van al día anterior / siguiente; "« Semana" y "Semana »" saltan al lunes anterior / siguiente.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.6
 - Plan del día: lo que se agrega desde el plano de la planta ahora va a la cuadrilla Torre real ("Jhon (Torre)") y no a "Histórico - Torre". Lo mismo para las otras cuadrillas que tienen una versión "Histórico".
 

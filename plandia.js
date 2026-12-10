@@ -1047,6 +1047,18 @@ function bindPlanDiaHandlers() {
   state.planFecha = todayISO();
   $("#planFecha").value = state.planFecha;
   $("#planFecha").addEventListener("change", (e) => { state.planFecha = e.target.value || todayISO(); planUI.preview = null; planUI.remitos = []; planUI.sembradoFecha = null; planResetForm(); renderPlanDia(); });
+  // Navegación por día / por semana (salta al lunes anterior o siguiente).
+  const irDia = (dias) => {
+    const [y, m, d] = ($("#planFecha").value || state.planFecha || todayISO()).split("-").map(Number);
+    const f = new Date(y, m - 1, d + dias);
+    $("#planFecha").value = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, "0")}-${String(f.getDate()).padStart(2, "0")}`;
+    $("#planFecha").dispatchEvent(new Event("change"));
+  };
+  const dowActual = () => { const [y, m, d] = ($("#planFecha").value || todayISO()).split("-").map(Number); return new Date(y, m - 1, d).getDay(); }; // 0=domingo
+  $("#btnPlanDiaAnt").addEventListener("click", () => irDia(-1));
+  $("#btnPlanDiaSig").addEventListener("click", () => irDia(1));
+  $("#btnPlanSemAnt").addEventListener("click", () => irDia(-(((dowActual() + 6) % 7) || 7)));
+  $("#btnPlanSemSig").addEventListener("click", () => irDia(((8 - dowActual()) % 7) || 7));
   $("#plan_elemento").addEventListener("change", planAplicarHormigonDefault);
   $("#plan_diamCm").addEventListener("input", planOnDiametro);
   $("#plan_largoCm").addEventListener("input", () => planCalcDims("largo"));
