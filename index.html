@@ -9,7 +9,10 @@
 <link rel="apple-touch-icon" id="appleIcon" href="apple-touch-icon.png" />
 <meta name="apple-mobile-web-app-title" content="ControlHormigón" />
 <script>try{if(localStorage.getItem("tema")==="oscuro")document.documentElement.setAttribute("data-theme","dark");var p=localStorage.getItem("paletaObra");if(p&&p!=="verde")document.documentElement.setAttribute("data-paleta",p)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
 <link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="ui-nuevo.css" />
 </head>
 <body>
 
@@ -51,17 +54,20 @@
 </header>
 
 <nav class="tabs">
-  <button data-tab="plan" class="solo-puede-agregar">Plan</button>
-  <button data-tab="remitos" class="active">Remitos</button>
-  <button data-tab="programacion">Programación</button>
-  <button data-tab="tarjeta">Tarjeta diaria</button>
-  <button data-tab="resumen">Resumen mensual</button>
-  <button data-tab="probetas">Probetas</button>
-  <button data-tab="personal">Personal</button>
-  <button data-tab="hierro">Pedidos de hierro</button>
-  <button data-tab="armaduras">Armaduras Argentinas</button>
-  <button data-tab="exportar">Exportar</button>
-  <button data-tab="catalogo" class="tab-referencias">Referencias</button>
+  <div class="nav-grp g-obra">Obra</div>
+  <button data-ico="▦" data-tab="plan" class="solo-puede-agregar">Plan</button>
+  <button data-ico="▤" data-tab="remitos" class="active">Remitos</button>
+  <button data-ico="◫" data-tab="programacion">Programación</button>
+  <button data-ico="▣" data-tab="tarjeta">Tarjeta diaria</button>
+  <button data-ico="◧" data-tab="resumen">Resumen mensual</button>
+  <button data-ico="◉" data-tab="probetas">Probetas</button>
+  <button data-ico="☺" data-tab="personal">Personal</button>
+  <div class="nav-grp">Materiales</div>
+  <button data-ico="≋" data-tab="hierro">Pedidos de hierro</button>
+  <button data-ico="▥" data-tab="armaduras">Armaduras Argentinas</button>
+  <div class="nav-grp">Más</div>
+  <button data-ico="⤓" data-tab="exportar">Exportar</button>
+  <button data-ico="☰" data-tab="catalogo" class="tab-referencias">Referencias</button>
 </nav>
 
 <main>
@@ -1051,5 +1057,12 @@
 <script src="planta.js"></script>
 <script src="escanear.js"></script>
 <script src="app.js"></script>
+<script>
+/* Logo de Summit: el verde de siempre, sin recuadro (el blanco queda para logos claros sobre recuadro de color) */
+(function(){var i=document.getElementById("headerLogo");if(!i)return;
+function f(){var v=i.getAttribute("src")||"";var s=/summit/i.test(v)&&!/favicon\.svg/.test(v);if(s){i.setAttribute("src","favicon.svg");return;}
+i.classList.toggle("logo-libre",/favicon\.svg/.test(v));}
+new MutationObserver(f).observe(i,{attributes:true,attributeFilter:["src"]});f();})();
+</script>
 </body>
 </html>
