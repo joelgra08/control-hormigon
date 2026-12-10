@@ -877,23 +877,27 @@
   <!-- ===================== EXPORTAR ===================== -->
   <section id="view-exportar" class="view">
     <div class="panel">
-      <h2>Exportar remitos de hormigón a Excel</h2>
-      <p class="hint">Genera un archivo .xlsx con el detalle completo de todos los remitos <strong>de hormigón</strong> de la obra (todas las columnas cargadas) más un resumen por mes. Útil para enviar el detalle mensual que pide el control de obra.</p>
-      <div class="row" style="margin-bottom:14px">
+      <h2>Elegir fechas</h2>
+      <div class="row" style="margin-bottom:6px">
         <div class="field"><label>Desde</label><input type="date" id="expDesde" /></div>
         <div class="field"><label>Hasta</label><input type="date" id="expHasta" /></div>
-        <div class="field" style="justify-content:flex-end">
-          <button id="btnExportarTodo" class="primary">⬇ Exportar remitos de hormigón (detalle completo)</button>
-        </div>
       </div>
-      <p class="hint">Dejando las fechas vacías se exportan todos los remitos de hormigón cargados. Los remitos de Armaduras Argentinas y los pedidos de hierro no se incluyen en estos Excel.</p>
+      <p class="hint">Dejando las fechas vacías se exportan todos los remitos de hormigón cargados.</p>
     </div>
 
     <div class="panel">
-      <h2>Exportar para control de remitos de hormigón</h2>
-      <p class="hint">Un renglón por remito de hormigón, solo con lo necesario para cruzar contra las facturas: Fecha, N° de remito, M3 del remito, tipo de hormigón y si fue bombeado o volcado. Pensado para mandarle a quien controla remitos vs. facturas, sin datos de más. Usa el mismo rango de fechas de arriba.</p>
-      <div class="row" style="justify-content:flex-end">
-        <button id="btnExportarControl" class="primary">⬇ Exportar control de remitos de hormigón</button>
+      <h2>Exportar remitos de hormigón a Excel</h2>
+      <p class="hint">Genera un archivo .xlsx con el detalle de todos los remitos de la obra más un resumen por mes.</p>
+      <div class="row">
+        <button id="btnExportarTodo" class="primary">⬇ Exportar todo (detalle completo)</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Exportar para control de facturas</h2>
+      <p class="hint">Un renglón por remito de hormigón: Fecha, N° de remito, M3 del remito, tipo de hormigón, bombeado o volcado.</p>
+      <div class="row">
+        <button id="btnExportarControl" class="primary">⬇ Exportar control de remitos</button>
       </div>
     </div>
 
