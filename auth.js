@@ -106,6 +106,28 @@ function aplicarPermisosUI() {
   if (pmHoras) pmHoras.disabled = !esAdmin();
   const pmFeriados = $("#pm_feriados");
   if (pmFeriados) pmFeriados.disabled = !esAdmin();
+
+  mostrarBienvenidaV3();
+}
+
+// ---------- Cartel de bienvenida a la versión 3 ----------
+// Se muestra las primeras 3 veces que cada usuario entra (el conteo queda en este navegador).
+const BIENVENIDA_V3_VECES = 3;
+async function mostrarBienvenidaV3() {
+  try {
+    const { data } = await supabaseClient.auth.getSession();
+    const uid = data && data.session && data.session.user ? data.session.user.id : (state.miPerfil && state.miPerfil.nombre) || "x";
+    const clave = "bienvenidaV3_" + uid;
+    const veces = parseInt(localStorage.getItem(clave) || "0", 10) || 0;
+    if (veces >= BIENVENIDA_V3_VECES) return;
+    const ov = $("#bienvenidaV3");
+    if (!ov) return;
+    localStorage.setItem(clave, String(veces + 1));
+    const nota = $("#bienvenidaV3Nota");
+    if (nota) nota.textContent = veces + 1 < BIENVENIDA_V3_VECES ? `Este aviso te va a aparecer ${BIENVENIDA_V3_VECES - (veces + 1)} ${BIENVENIDA_V3_VECES - (veces + 1) === 1 ? "vez" : "veces"} más.` : "Esta fue la última vez que te mostramos este aviso.";
+    ov.classList.add("show");
+    $("#btnBienvenidaV3").onclick = () => ov.classList.remove("show");
+  } catch (e) { /* sin storage: no se muestra */ }
 }
 
 function bindLoginForm() {

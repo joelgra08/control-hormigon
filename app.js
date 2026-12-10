@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "2.28.0";
+const APP_VERSION = "3.0.0";
 
 const state = {
   miPerfil: null, // { nombre, puesto, rol } de la persona logueada
