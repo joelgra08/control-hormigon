@@ -652,7 +652,8 @@ function planRenumerarProbetas() {
   orden.forEach(({ r }) => {
     if (r.pSin) { r.p1 = r.p2 = r.p3 = ""; return; }
     if (r.pManual) {
-      const n = [r.p1, r.p2, r.p3].map((v) => parseInt(v, 10)).filter((v) => !isNaN(v));
+      const rp = r.rep || {};
+      const n = [["p1", r.p1], ["p2", r.p2], ["p3", r.p3]].filter(([k]) => !rp[k]).map(([, v]) => parseInt(v, 10)).filter((v) => !isNaN(v));
       if (n.length) cur = Math.max(...n) + 1;
       return;
     }
@@ -687,6 +688,7 @@ function renderPlanRemitosForm() {
           m3: r.m3Remito ? String(r.m3Remito).replace(".", ",") : "", asentamiento: asent !== undefined ? String(asent).replace(".", ",") : "",
           horaAObra: r.horaAObra || "", horaDescarga: r.horaDescarga || "", bombeo: ls.some((l) => l.bombeado),
           p1: ps[0], p2: ps[1], p3: ps[2], pManual: hay, pSin: !hay,
+          rep: { p1: probetaRepetida(r, 1), p2: probetaRepetida(r, 2), p3: probetaRepetida(r, 3) },
         });
       });
     }
@@ -717,7 +719,8 @@ function renderPlanRemitosForm() {
     const inpHora = (campo) => { const t = inp(campo, "time", "110px"); t.firstChild.addEventListener("input", () => planRenumerarProbetas()); return t; };
     tr.appendChild(inpHora("horaAObra"));
     tr.appendChild(inpHora("horaDescarga"));
-    const tdP = el("td", { style: "white-space:nowrap" });
+    const tdP = el("td", { style: "white-space:nowrap;display:flex;gap:4px;align-items:flex-start" });
+    if (!r.rep) r.rep = {};
     ["p1", "p2", "p3"].forEach((k) => {
       const pi = el("input", { type: "number", value: r[k] ?? "", style: "width:82px", placeholder: "-", "data-pi": String(i), "data-pk": k, title: "Dejalo vacío si este remito no lleva probetas" });
       pi.addEventListener("input", () => {
@@ -726,7 +729,14 @@ function renderPlanRemitosForm() {
         r.pManual = hay; r.pSin = !hay;
         planRenumerarProbetas();
       });
-      tdP.appendChild(pi);
+      const chkR = el("input", { type: "checkbox", style: "width:auto;margin:0", title: "Marcá si este número de probeta ya se usó antes (queda con *)" });
+      chkR.checked = !!r.rep[k];
+      chkR.addEventListener("change", () => {
+        r.rep[k] = chkR.checked;
+        if (chkR.checked) { r.pManual = true; r.pSin = false; }
+        planRenumerarProbetas();
+      });
+      tdP.appendChild(el("div", { style: "display:flex;flex-direction:column;gap:2px" }, [pi, el("label", { class: "hint", style: "display:inline-flex;gap:3px;align-items:center;margin:0;font-size:11px" }, [chkR, "repetida"])]));
     });
     tr.appendChild(tdP);
     const chk = el("input", { type: "checkbox", style: "width:auto", title: "El remito se descargó con bomba" });
@@ -788,7 +798,7 @@ function planCalcular() {
     if (!r.horaDescarga) errores.push(`Remito ${nro || i + 1}: falta la hora de descarga`);
     const asent = planNum(r.asentamiento);
     if (asent === null || asent <= 0) errores.push(`Remito ${nro || i + 1}: falta el asentamiento (cm)`);
-    return { id: `pr${i}`, existenteId: r.existenteId || null, proveedorId: r.proveedorId, nro, hormigon: r.hormigon, m3: planR2(m3 || 0), asentamiento: asent, horaAObra: r.horaAObra, horaDescarga: r.horaDescarga, bombeo: !!r.bombeo, p1: r.p1 ?? "", p2: r.p2 ?? "", p3: r.p3 ?? "" };
+    return { id: `pr${i}`, existenteId: r.existenteId || null, proveedorId: r.proveedorId, nro, hormigon: r.hormigon, m3: planR2(m3 || 0), asentamiento: asent, horaAObra: r.horaAObra, horaDescarga: r.horaDescarga, bombeo: !!r.bombeo, p1: r.p1 ?? "", p2: r.p2 ?? "", p3: r.p3 ?? "", rep: { ...(r.rep || {}) } };
   });
   if (!planElementoDesperdicio()) errores.push('No hay un elemento "Desperdicio" en Referencias → Elementos');
   if (errores.length) return toast(errores.slice(0, 3).join(" · "), "error");
@@ -956,8 +966,9 @@ async function planGuardarRemitos() {
       remitoNro: r.nro, m3Remito: r.m3, unidadMovil: ex ? ex.unidadMovil || "" : "", horaAObra: r.horaAObra || "", horaEnObra: ex ? ex.horaEnObra || "" : "",
       horaDescarga: r.horaDescarga || "", horaFinDescarga: ex ? ex.horaFinDescarga || "" : "",
       probeta1: pint(r.p1), probeta2: pint(r.p2), probeta3: pint(r.p3),
+      probetasRepetidas: [1, 2, 3].filter((n) => (r.rep || {})["p" + n] && pint(r["p" + n]) !== null).join(","),
     });
-    [r.p1, r.p2, r.p3].map(pint).forEach((n) => { if (n !== null && n > maxProb) maxProb = n; });
+    ["p1", "p2", "p3"].filter((k) => !(r.rep || {})[k]).map((k) => pint(r[k])).forEach((n) => { if (n !== null && n > maxProb) maxProb = n; });
     r.lineas.filter((l) => (planNum(l.m3) || 0) > 0).forEach((l) => {
       const p = plan.find((x) => x.id === l.planId);
       lineasDb.push({

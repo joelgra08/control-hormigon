@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 2.27.7
+- Plan del día: debajo de cada número de probeta hay una casilla "repetida". Si la marcás, ese número queda guardado como repetido (con *, igual que en la pestaña Remitos) y no mueve la numeración automática de los remitos siguientes.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 2.27.6
 - Plan del día: los casilleros de probetas ahora son más anchos y se ven los números completos (antes se cortaban y parecían repetidos).
 
