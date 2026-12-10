@@ -1,0 +1,110 @@
+/* =========================================================
+   INTERFAZ NUEVA (prueba) — solo cambia el entorno: barra superior,
+   menú lateral, tipografía y estilo general. El contenido de cada
+   pestaña es el mismo de la app actual.
+   ========================================================= */
+html { font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+body { font-family: inherit; letter-spacing: -0.003em; -webkit-font-smoothing: antialiased; }
+input, select, textarea, button { font-family: inherit; }
+
+/* ---------- Estructura: barra arriba + menú lateral + contenido ---------- */
+#app[style*="block"] { display: grid !important; }
+#app { grid-template-columns: 236px minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 100vh; }
+#app > header.topbar { grid-column: 1 / -1; grid-row: 1; }
+#app > nav.tabs { grid-column: 1; grid-row: 2; }
+#app > main { grid-column: 2; grid-row: 2; width: 100%; padding: 26px 32px 60px; margin: 0; max-width: 1480px; min-width: 0; }
+
+/* ---------- Barra superior ---------- */
+header.topbar {
+  position: sticky; top: 0; z-index: 70;
+  background: var(--panel); color: var(--text);
+  border-bottom: 1px solid var(--border);
+  box-shadow: inset 0 -2px 0 var(--primary);
+  padding: 0 22px; min-height: 60px; gap: 14px; flex-wrap: nowrap;
+}
+header.topbar > a { display: flex; }
+.brand-icon { width: auto; height: 38px; max-width: 120px; padding: 6px 8px; border-radius: 10px; background: var(--primary); object-fit: contain; }
+header.topbar h1 { font-size: 15.5px; font-weight: 650; color: var(--text); letter-spacing: -0.01em; }
+.obra-selector { gap: 10px; flex-wrap: nowrap; }
+.obra-selector > label { color: var(--muted) !important; font-size: 12px; }
+.obra-selector select { min-width: 190px; padding: 7px 10px; border-radius: 9px; }
+.save-status { display: inline-flex; align-items: center; gap: 7px; border: none; padding: 4px 6px; color: var(--ok); font-weight: 500; }
+.save-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.save-status.flash { background: var(--tint); color: var(--primary); border-radius: 999px; padding: 4px 10px; }
+.mi-usuario { color: var(--text); font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--tint2); }
+.mi-usuario:empty { display: none; }
+button.ghost-dark { border: 1px solid var(--border); color: var(--muted); background: var(--panel); border-radius: 9px; padding: 6px 12px; }
+button.ghost-dark:hover { background: var(--tint2); color: var(--text); }
+button.tema-switch { color: var(--muted); }
+button.tema-switch:hover { color: var(--text); background: transparent !important; }
+.tema-pista { background: var(--border); }
+button.tema-switch[aria-checked="true"] .tema-pista { background: var(--primary); }
+button.tema-switch:focus-visible { outline-color: var(--primary); }
+.obra-selector #btnEditarObra, .obra-selector #btnNuevaObra { border-radius: 9px; }
+
+/* ---------- Menú lateral ---------- */
+nav.tabs {
+  position: sticky; top: 62px; align-self: start;
+  height: calc(100vh - 62px); overflow-y: auto; overflow-x: hidden;
+  flex-direction: column; gap: 2px; align-items: stretch;
+  background: var(--panel); border-right: 1px solid var(--border);
+  padding: 14px 12px;
+}
+nav.tabs .nav-grp { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding: 16px 10px 6px; font-weight: 600; }
+nav.tabs .nav-grp:first-child { padding-top: 4px; }
+nav.tabs button {
+  display: flex; align-items: center; gap: 11px; width: 100%; text-align: left;
+  padding: 9px 11px; border: none; border-radius: 9px; background: transparent;
+  color: var(--muted); font-size: 13.5px; font-weight: 500; white-space: normal;
+}
+nav.tabs button::before { content: attr(data-ico); width: 18px; text-align: center; font-size: 15px; opacity: .85; flex: none; }
+nav.tabs button:hover { background: var(--tint2); color: var(--text); }
+nav.tabs button.active { background: var(--tint); color: var(--primary); font-weight: 650; border: none; }
+nav.tabs button.tab-referencias { margin-left: 0; border-left: none; padding-left: 11px; }
+[data-theme="dark"] nav.tabs button.active { color: #fff; }
+body[data-rol="probetas"] nav.tabs .nav-grp,
+body[data-rol="proyecto_ejecutivo"] nav.tabs .nav-grp,
+body[data-rol="proveedor_hormigon"] nav.tabs .nav-grp { display: none; }
+
+/* ---------- Estilo general (mismo contenido, otra piel) ---------- */
+.panel { border-radius: 14px; padding: 20px 22px; box-shadow: none; }
+.panel h2 { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
+.panel h3 { font-size: 11.5px; letter-spacing: .06em; font-weight: 600; }
+.kpi { background: var(--panel); border-radius: 12px; padding: 14px 16px; }
+.kpi .value { font-weight: 650; letter-spacing: -0.02em; color: var(--text); }
+.kpi.warn .value { color: var(--warn); }
+input, select, textarea { border-radius: 8px; padding: 8px 10px; }
+input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent); }
+button { border-radius: 9px; padding: 8px 15px; font-weight: 500; }
+button.primary { font-weight: 600; }
+thead th { background: var(--tint2); color: var(--muted); font-weight: 600; letter-spacing: .01em; }
+tbody tr:hover { background: var(--tint2); }
+.seg { border-radius: 9px; }
+.modal { border-radius: 16px; }
+.toast { border-radius: 12px; }
+.info-btn { border-radius: 999px; }
+
+/* ---------- Celular y pantallas chicas: menú abajo ---------- */
+@media (max-width: 900px) {
+  #app[style*="block"] { display: block !important; }
+  #app > header.topbar, #app > nav.tabs, #app > main { grid-column: auto; grid-row: auto; }
+  header.topbar { flex-wrap: wrap; padding: 8px 12px; gap: 8px; position: static; box-shadow: inset 0 -2px 0 var(--primary); }
+  header.topbar h1 { display: none; }
+  .obra-selector { width: auto; flex: 1 1 0; min-width: 0; flex-wrap: wrap; margin-left: 0; justify-content: flex-end; }
+  .obra-selector > label { display: none; }
+  .mi-usuario { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+  button.tema-switch .tema-txt { display: none; }
+  .obra-selector select { min-width: 0; flex: 1 1 140px; }
+  #app > main { padding: 14px 12px 96px; }
+  nav.tabs {
+    position: fixed; top: auto; bottom: 0; left: 0; right: 0; z-index: 80;
+    height: auto; flex-direction: row; gap: 2px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    border-right: none; border-top: 1px solid var(--border); overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  nav.tabs .nav-grp { display: none; }
+  nav.tabs button { flex: 0 0 auto; flex-direction: column; gap: 2px; width: auto; min-width: 74px; max-width: 96px; overflow: hidden; text-overflow: ellipsis; padding: 6px 8px; font-size: 11px; text-align: center; white-space: nowrap; min-height: 0; }
+  nav.tabs button::before { font-size: 18px; width: auto; }
+  nav.tabs button.tab-referencias { padding-left: 8px; }
+}
