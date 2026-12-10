@@ -2,6 +2,10 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 2.27.3
+- Plan del día: los remitos cargados por SQL que todavía no tienen elemento ahora aparecen arriba, en "Remitos del día", para usar "Calcular reparto". Al guardar se actualiza el mismo remito (no se duplica) y se reemplazan sus líneas vacías. Ya no aparecen en "ya guardados" mientras están arriba.
+- Versión 2.27.2: el ⓘ muestra el texto en un globo al pasar el cursor.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 2.27.0
 - Nueva pestaña "Armaduras Argentinas": registro de los remitos recibidos (cortado y doblado y mallas),
   una fila por remito con sus líneas (ítem, pedido de AA, nivel, detalle, kg), el total del remito

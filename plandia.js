@@ -169,6 +169,15 @@ function planPreDelDia() {
   return (state.planRemitos || []).filter((r) => r.fecha === state.planFecha);
 }
 
+// Remitos ya cargados en la app (por ej. por SQL) cuyas líneas no tienen elemento: siguen pendientes de repartir.
+function planRemitosSinElemento() {
+  return (state.remitos || []).filter((r) => {
+    if (r.fecha !== state.planFecha) return false;
+    const ls = (state.lineas || []).filter((l) => l.remitoId === r.id);
+    return ls.length > 0 && ls.every((l) => !l.elementoId);
+  });
+}
+
 function planFilasDelDia() {
   return state.planDia.filter((r) => r.fecha === state.planFecha).sort((a, b) => a.orden - b.orden || (a.id < b.id ? -1 : 1));
 }
@@ -436,7 +445,8 @@ function renderPlanDia() {
 function renderPlanGuardados() {
   const panel = $("#planGuardadosPanel");
   if (!panel) return;
-  const rems = state.remitos.filter((r) => r.fecha === state.planFecha)
+  const enForm = new Set((planUI.remitos || []).map((x) => x.existenteId).filter(Boolean));
+  const rems = state.remitos.filter((r) => r.fecha === state.planFecha && !enForm.has(r.id))
     .sort((a, b) => ((a.horaDescarga || a.horaAObra || "99:99") < (b.horaDescarga || b.horaAObra || "99:99") ? -1 : 1));
   panel.style.display = rems.length ? "" : "none";
   const tbody = $("#tablaPlanGuardados tbody");
@@ -665,6 +675,20 @@ function renderPlanRemitosForm() {
         m3: q.m3 ? String(q.m3).replace(".", ",") : "", asentamiento: q.asentamiento != null ? String(q.asentamiento).replace(".", ",") : "",
         horaAObra: q.horaAObra || "", horaDescarga: q.horaDescarga || "", bombeo: !!q.bombeo,
       }));
+      const nrosPre = new Set(planUI.remitos.map((x) => (x.nro || "").trim().toLowerCase()));
+      planRemitosSinElemento().filter((r) => !nrosPre.has((r.remitoNro || "").trim().toLowerCase())).forEach((r) => {
+        const ls = state.lineas.filter((l) => l.remitoId === r.id);
+        const horm = byId(state.catalogo.hormigones, r.hormigonId);
+        const asent = ls.map((l) => l.asentamiento).find((v) => v !== null && v !== undefined && v !== "");
+        const ps = [r.probeta1, r.probeta2, r.probeta3].map((v) => (v === null || v === undefined ? "" : String(v)));
+        const hay = ps.some((v) => v !== "");
+        planUI.remitos.push({
+          existenteId: r.id, proveedorId: r.proveedorId || "", nro: r.remitoNro || "", hormigon: horm ? horm.codigo : "",
+          m3: r.m3Remito ? String(r.m3Remito).replace(".", ",") : "", asentamiento: asent !== undefined ? String(asent).replace(".", ",") : "",
+          horaAObra: r.horaAObra || "", horaDescarga: r.horaDescarga || "", bombeo: ls.some((l) => l.bombeado),
+          p1: ps[0], p2: ps[1], p3: ps[2], pManual: hay, pSin: !hay,
+        });
+      });
     }
   }
   if (planUI.remitos.length === 0) planUI.remitos.push(planFilaRemitoVacia());
@@ -710,7 +734,7 @@ function renderPlanRemitosForm() {
     chk.addEventListener("change", () => { r.bombeo = chk.checked; });
     tr.appendChild(el("td", { style: "text-align:center" }, chk));
     const b = el("button", { type: "button", class: "ghost danger", title: "Quitar" }, "✕");
-    b.addEventListener("click", () => { planUI.remitos.splice(i, 1); renderPlanRemitosForm(); });
+    b.addEventListener("click", () => { planUI.remitos.splice(i, 1); renderPlanRemitosForm(); renderPlanGuardados(); });
     tr.appendChild(el("td", {}, b));
     tbody.appendChild(tr);
   });
@@ -764,7 +788,7 @@ function planCalcular() {
     if (!r.horaDescarga) errores.push(`Remito ${nro || i + 1}: falta la hora de descarga`);
     const asent = planNum(r.asentamiento);
     if (asent === null || asent <= 0) errores.push(`Remito ${nro || i + 1}: falta el asentamiento (cm)`);
-    return { id: `pr${i}`, proveedorId: r.proveedorId, nro, hormigon: r.hormigon, m3: planR2(m3 || 0), asentamiento: asent, horaAObra: r.horaAObra, horaDescarga: r.horaDescarga, bombeo: !!r.bombeo, p1: r.p1 ?? "", p2: r.p2 ?? "", p3: r.p3 ?? "" };
+    return { id: `pr${i}`, existenteId: r.existenteId || null, proveedorId: r.proveedorId, nro, hormigon: r.hormigon, m3: planR2(m3 || 0), asentamiento: asent, horaAObra: r.horaAObra, horaDescarga: r.horaDescarga, bombeo: !!r.bombeo, p1: r.p1 ?? "", p2: r.p2 ?? "", p3: r.p3 ?? "" };
   });
   if (!planElementoDesperdicio()) errores.push('No hay un elemento "Desperdicio" en Referencias → Elementos');
   if (errores.length) return toast(errores.slice(0, 3).join(" · "), "error");
@@ -868,8 +892,8 @@ function renderPlanPreview() {
   $("#planPreviewEstado").textContent = todoOk ? "" : "Corregí los remitos marcados en rojo para poder guardar.";
 }
 
-function planDuplicadoExistente(nro, proveedorId) {
-  return remitoNroDuplicado(nro, proveedorId, null);
+function planDuplicadoExistente(nro, proveedorId, excluirId) {
+  return remitoNroDuplicado(nro, proveedorId, excluirId || null);
 }
 
 // Cierre de un día cuyos remitos ya figuran guardados: borra los precargados repetidos y
@@ -905,14 +929,14 @@ async function planGuardarRemitos() {
     if (pf && !planCuadrillaDe(pf)) return toast(`Falta la cuadrilla en "${planNombreFila(pf)}"`, "error");
   }
 
-  const duplicados = pv.remitos.filter((r) => planDuplicadoExistente(r.nro, r.proveedorId)).map((r) => r.nro);
+  const duplicados = pv.remitos.filter((r) => planDuplicadoExistente(r.nro, r.proveedorId, r.existenteId)).map((r) => r.nro);
   if (duplicados.length && duplicados.length === pv.remitos.length) {
     // Todos ya estaban guardados (un guardado anterior se cortó a medias): se completa el cierre.
     return planCerrarYaGuardados(plan);
   }
   if (duplicados.length) return toast(`Ya existen remitos con N° ${duplicados.join(", ")} para este proveedor. Quitá esos del formulario y volvé a guardar.`, "error");
 
-  const remitosDb = [], lineasDb = [];
+  const remitosDb = [], lineasDb = [], viejasABorrar = [];
   // Probetas correlativas (3 por remito) con el contador de la obra, igual que la pestaña Remitos.
   const obraP = state.obras.find((o) => o.id === state.obraId);
   let maxProb = 0;
@@ -920,11 +944,17 @@ async function planGuardarRemitos() {
   for (const r of pv.remitos) {
     const horm = state.catalogo.hormigones.find((h) => h.codigo === r.hormigon);
     if (!horm) return toast(`No encuentro el hormigón ${r.hormigon} en Referencias`, "error");
-    const remitoId = uid("rem");
+    // Remito ya cargado (ej.: por SQL) sin elementos: se actualiza el mismo remito y se reemplazan sus líneas vacías.
+    const ex = r.existenteId ? state.remitos.find((x) => x.id === r.existenteId) : null;
+    const remitoId = ex ? ex.id : uid("rem");
+    const lineasViejas = ex ? state.lineas.filter((l) => l.remitoId === ex.id) : [];
+    if (ex) viejasABorrar.push(...lineasViejas.map((l) => l.id));
+    const obsViejas = lineasViejas.map((l) => l.observaciones).find(Boolean) || "";
     remitosDb.push({
+      ...(ex || {}),
       id: remitoId, obraId: state.obraId, fecha: pv.fecha, proveedorId: r.proveedorId, hormigonId: horm.id,
-      remitoNro: r.nro, m3Remito: r.m3, unidadMovil: "", horaAObra: r.horaAObra || "", horaEnObra: "",
-      horaDescarga: r.horaDescarga || "", horaFinDescarga: "",
+      remitoNro: r.nro, m3Remito: r.m3, unidadMovil: ex ? ex.unidadMovil || "" : "", horaAObra: r.horaAObra || "", horaEnObra: ex ? ex.horaEnObra || "" : "",
+      horaDescarga: r.horaDescarga || "", horaFinDescarga: ex ? ex.horaFinDescarga || "" : "",
       probeta1: pint(r.p1), probeta2: pint(r.p2), probeta3: pint(r.p3),
     });
     [r.p1, r.p2, r.p3].map(pint).forEach((n) => { if (n !== null && n > maxProb) maxProb = n; });
@@ -942,7 +972,7 @@ async function planGuardarRemitos() {
         cuadrillaId: p ? (planCuadrillaDe(p) || {}).id || null : null,
         bombeado: !!r.bombeo || (p ? !!p.bombeado : false),
         colocacionId: null,
-        observaciones: ["Plan del día", l.nota, p && p.observaciones].filter(Boolean).join(" · "),
+        observaciones: ["Plan del día", l.nota, p && p.observaciones, obsViejas].filter(Boolean).join(" · "),
         modificado: false,
       });
     });
@@ -950,6 +980,7 @@ async function planGuardarRemitos() {
   try {
     await DB.bulkPut("remitos", remitosDb);
     await DB.bulkPut("remitoLineas", lineasDb);
+    for (const id of viejasABorrar) await DB.delete("remitoLineas", id);
     if (obraP && maxProb && maxProb + 1 > (obraP.proximaProbeta || 0)) { obraP.proximaProbeta = maxProb + 1; await DB.put("obras", obraP); }
     const usadas = new Set();
     pv.remitos.forEach((r) => r.lineas.forEach((l) => { if (l.planId) usadas.add(l.planId); }));
@@ -961,6 +992,7 @@ async function planGuardarRemitos() {
   } catch (e) { return; }
   planUI.preview = null;
   planUI.remitos = [];
+  planUI.sembradoFecha = null;
   await loadObraData(state.obraId);
   renderRemitosTable();
   renderTarjetaDiaria();
@@ -976,7 +1008,7 @@ async function planGuardarRemitos() {
 // Deja los remitos del formulario guardados en ese día (sin elementos todavía).
 async function planGuardarPrecargados() {
   if (!state.planRemitosDisponible) return toast("Falta correr el script de Supabase (21_plan_remitos.sql) para guardar remitos.", "error");
-  const filas = planUI.remitos.filter((r) => r.nro && String(r.nro).trim());
+  const filas = planUI.remitos.filter((r) => r.nro && String(r.nro).trim() && !r.existenteId);
   if (!filas.length) return toast("No hay remitos con número para guardar", "error");
   if (filas.some((r) => !r.proveedorId)) return toast("Falta elegir el proveedor de algún remito", "error");
   const nuevos = filas.map((r) => ({
