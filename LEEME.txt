@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.9
+- Al pie de la página hay una marca de agua con el logo de DECC, muy chiquita y en un gris apenas más oscuro que el fondo.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.8
 - El texto del autor y la versión pasó a la esquina inferior izquierda del menú, en gris muy claro para que no llame la atención.
 
