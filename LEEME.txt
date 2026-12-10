@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.10
+- Menú lateral: se corrigió la línea del borde derecho, que se cortaba a la altura del texto del pie.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.9
 - Al pie de la página hay una marca de agua con el logo de DECC, muy chiquita y en un gris apenas más oscuro que el fondo.
 
