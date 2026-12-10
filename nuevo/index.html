@@ -1058,5 +1058,12 @@
 <script src="planta.js"></script>
 <script src="escanear.js"></script>
 <script src="app.js"></script>
+<script>
+/* Logo de Summit: el verde de siempre, sin recuadro (el blanco queda para logos claros sobre recuadro de color) */
+(function(){var i=document.getElementById("headerLogo");if(!i)return;
+function f(){var v=i.getAttribute("src")||"";var s=/summit/i.test(v)&&!/favicon\.svg/.test(v);if(s){i.setAttribute("src","favicon.svg");return;}
+i.classList.toggle("logo-libre",/favicon\.svg/.test(v));}
+new MutationObserver(f).observe(i,{attributes:true,attributeFilter:["src"]});f();})();
+</script>
 </body>
 </html>

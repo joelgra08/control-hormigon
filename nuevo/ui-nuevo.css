@@ -108,3 +108,5 @@ tbody tr:hover { background: var(--tint2); }
   nav.tabs button::before { font-size: 18px; width: auto; }
   nav.tabs button.tab-referencias { padding-left: 8px; }
 }
+
+.brand-icon.logo-libre { background: transparent; padding: 0; height: 40px; max-width: 56px; border-radius: 0; }
