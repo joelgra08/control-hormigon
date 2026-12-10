@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "2.27.3";
+const APP_VERSION = "2.27.4";
 
 const state = {
   miPerfil: null, // { nombre, puesto, rol } de la persona logueada
@@ -2681,7 +2681,7 @@ function recibidosPorDia(yyyyMm) {
 
 function renderRecibidosObra() {
   const dias = recibidosPorDia(state.resumenMes);
-  const fechas = Object.keys(dias).sort();
+  const fechas = Object.keys(dias).sort().reverse();
   const tot = fechas.reduce((a, f) => ({ remitos: a.remitos + dias[f].remitos, m3: a.m3 + dias[f].m3, pend: a.pend + dias[f].pend }), { remitos: 0, m3: 0, pend: 0 });
   $("#kpiRecibidosTotal").textContent = fmtM3(tot.m3);
   $("#kpiRecibidosRemitos").textContent = tot.remitos;
@@ -2775,7 +2775,7 @@ function renderResumenMensual() {
   tbody.innerHTML = "";
   const rowsOrdenadas = [...rows].sort((a, b) => {
     const ra = byId(state.remitos, a.remitoId), rb = byId(state.remitos, b.remitoId);
-    return ra.fecha < rb.fecha ? -1 : 1;
+    return ra.fecha < rb.fecha ? 1 : ra.fecha > rb.fecha ? -1 : 0;
   });
   if (rowsOrdenadas.length === 0) {
     $("#resumenDetalleEmpty").style.display = "block";
@@ -2808,7 +2808,7 @@ function remitosConProbetas() {
   return state.remitos.filter((r) => (r.probeta1 || r.probeta2 || r.probeta3) &&
     (!state.probetasFiltro.desde || r.fecha >= state.probetasFiltro.desde) &&
     (!state.probetasFiltro.hasta || r.fecha <= state.probetasFiltro.hasta)
-  ).sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
+  ).sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : ((b.horaDescarga || b.horaAObra || "") < (a.horaDescarga || a.horaAObra || "") ? -1 : 1)));
 }
 
 function renderProbetas() {
@@ -2842,7 +2842,7 @@ function renderProbetas() {
 
 function exportarProbetasExcel() {
   const obra = byId(state.obras, state.obraId);
-  const rows = remitosConProbetas();
+  const rows = remitosConProbetas().reverse();
   if (rows.length === 0) return toast("No hay remitos con probetas en ese rango", "error");
   const aMin = (h) => { const m = /^(\d{1,2}):(\d{2})/.exec(h || ""); return m ? +m[1] * 60 + +m[2] : null; };
   const data = rows.map((r) => {
