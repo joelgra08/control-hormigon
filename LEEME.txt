@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.4
+- Bloqueo de versiones viejas: el archivo version.json define la versión mínima. Si una copia de la app es más vieja (por ej. un HTML guardado con Ctrl+S), muestra un aviso y pide abrir la versión actual. Para forzar una actualización, subir el número "minima" de version.json. Las copias guardadas antes de la 3.0.4 no tienen esta revisión.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.3
 - Celular: cabezal ordenado en dos filas, todo un poco más chico y barra inferior más alta (para que no se confunda con el gesto del borde del teléfono). En el celular "Guardado" se ve como un puntito verde y no se muestra el nombre del usuario.
 

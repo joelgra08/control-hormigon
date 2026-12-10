@@ -5,7 +5,35 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "3.0.3";
+const APP_VERSION = "3.0.4";
+const URL_APP_OFICIAL = "https://joelgra08.github.io/control-hormigon/";
+
+// ---------- Bloqueo de versiones viejas ----------
+// version.json (en la raíz del sitio) dice cuál es la versión mínima permitida. Si esta copia de la
+// app es más vieja (por ej. un HTML guardado con Ctrl+S o una página en caché), se tapa la pantalla
+// y se pide abrir la versión actual. Sin internet no se bloquea nada.
+function compararVersiones(a, b) {
+  const pa = String(a).split(".").map((x) => parseInt(x, 10) || 0), pb = String(b).split(".").map((x) => parseInt(x, 10) || 0);
+  for (let i = 0; i < 3; i++) { if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) < (pb[i] || 0) ? -1 : 1; }
+  return 0;
+}
+async function verificarVersionMinima() {
+  try {
+    const url = (location.protocol === "http:" || location.protocol === "https:" ? new URL("version.json", document.baseURI).href : URL_APP_OFICIAL + "version.json") + "?t=" + Date.now();
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) return;
+    const { minima } = await r.json();
+    if (!minima || compararVersiones(APP_VERSION, minima) >= 0) return;
+    const ov = document.createElement("div");
+    ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(15,23,20,.92);display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit";
+    ov.innerHTML = `<div style="background:#fff;color:#1c2620;border-radius:16px;padding:26px 28px;max-width:440px;width:100%;text-align:center">
+      <h3 style="margin:0 0 8px;font-size:19px">Hay una versión más nueva</h3>
+      <p style="margin:0 0 16px;line-height:1.5;color:#5b6b62">Esta copia de la app es la versión ${APP_VERSION} y ya no se puede usar. Abrí la versión actual (${minima} o más nueva).</p>
+      <a href="${URL_APP_OFICIAL}" style="display:inline-block;background:#2f6b49;color:#fff;text-decoration:none;font-weight:600;padding:10px 20px;border-radius:9px">Abrir la app actualizada</a></div>`;
+    document.body.appendChild(ov);
+  } catch (e) { /* sin conexión: no se bloquea */ }
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", verificarVersionMinima); else verificarVersionMinima();
 
 const state = {
   miPerfil: null, // { nombre, puesto, rol } de la persona logueada
