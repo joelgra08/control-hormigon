@@ -540,7 +540,23 @@ function renderObraSelector() {
   sel.value = state.obraId;
 }
 
+// Textos explicativos largos: quedan escondidos detrás de un ícono ⓘ (junto al título) que los muestra al tocarlo.
+function compactarHints() {
+  $all("p.hint").forEach((p) => {
+    if (p.dataset.compacto || p.id || p.closest(".modal-backdrop")) return;
+    if (p.textContent.trim().length <= 110) return;
+    const prev = p.previousElementSibling;
+    const host = prev && /^H[23]$/.test(prev.tagName) ? prev : null;
+    const btn = el("button", { type: "button", class: "info-btn", title: "Ver explicación", "aria-label": "Ver explicación" }, "ⓘ");
+    p.style.display = "none";
+    btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); p.style.display = p.style.display === "none" ? "" : "none"; });
+    if (host) host.appendChild(btn); else p.parentNode.insertBefore(btn, p);
+    p.dataset.compacto = "1";
+  });
+}
+
 function bindGlobalHandlers() {
+  compactarHints();
   $("#selObra").addEventListener("change", (e) => setObraActiva(e.target.value));
   $("#btnNuevaObra").addEventListener("click", () => openObraModal(null));
   $("#btnEditarObra").addEventListener("click", () => openObraModal(byId(state.obras, state.obraId)));
