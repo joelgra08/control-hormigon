@@ -212,3 +212,11 @@ nav.tabs button[data-tab="catalogo"] { --ico: url("data:image/svg+xml,%3Csvg%20x
           mask: url("logo-decc-marca.png") center / contain no-repeat;
   pointer-events: none;
 }
+
+/* Plan del día cargado: campos editables en la misma fila */
+input.plan-inline, select.plan-inline { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid transparent; background: transparent; border-radius: 8px; }
+input.plan-inline:hover, select.plan-inline:hover { border-color: var(--border); background: var(--panel); }
+input.plan-inline:focus, select.plan-inline:focus { border-color: var(--primary); background: var(--panel); outline: none; }
+input.plan-inline-m3 { width: 70px; text-align: right; }
+input.plan-inline-notas { width: 100%; min-width: 160px; }
+select.plan-inline { min-width: 74px; }

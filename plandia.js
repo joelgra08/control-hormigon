@@ -417,10 +417,42 @@ function renderPlanDia() {
       : (r.areaM2 != null ? `${String(r.areaM2).replace(".", ",")} m²` : "");
     tr.appendChild(el("td", {}, [planNombreFila(r), dimTxt ? el("div", { class: "hint" }, dimTxt) : null]));
     tr.appendChild(el("td", {}, r.cota === null || r.cota === undefined ? "-" : `${r.cota > 0 ? "+" : ""}${String(r.cota).replace(".", ",")}`));
-    tr.appendChild(el("td", { style: "text-align:right" }, fmtM3(r.m3)));
-    tr.appendChild(el("td", {}, r.hormigon));
-    tr.appendChild(el("td", {}, r.bombeado ? "Bomba" : "-"));
-    tr.appendChild(el("td", { style: "white-space:normal" }, [r.cargado ? el("span", { class: "badge si" }, "Cargado") : null, r.cargado && r.observaciones ? " " : null, r.observaciones || ""]));
+    // Edición directa en la tabla (solo filas todavía no conciliadas): m³, hormigón, bomba y notas.
+    const editable = !r.cargado;
+    const guardarCampo = async (cambios, msg, revertir) => {
+      const nueva = { ...r, ...cambios };
+      try { await DB.put("planDia", nueva); } catch (e) { if (revertir) revertir(); return; }
+      const k = state.planDia.findIndex((x) => x.id === r.id);
+      if (k >= 0) state.planDia[k] = nueva;
+      toast(msg, "ok");
+      renderPlanDia();
+    };
+    if (editable) {
+      const inM3 = el("input", { type: "text", inputmode: "decimal", class: "plan-inline plan-inline-m3", value: String(r.m3 ?? "").replace(".", ",") });
+      inM3.addEventListener("change", () => {
+        const v = planNum(inM3.value);
+        if (v === null || v <= 0) { toast("Poné un m³ mayor a cero", "error"); inM3.value = String(r.m3 ?? "").replace(".", ","); return; }
+        guardarCampo({ m3: planR2(v * 10000) / 10000 }, "m³ actualizados", () => { inM3.value = String(r.m3 ?? "").replace(".", ","); });
+      });
+      tr.appendChild(el("td", { style: "text-align:right" }, inM3));
+      const selH = el("select", { class: "plan-inline" }, [el("option", { value: "" }, "—")].concat(planHormigonesCatalogo().map((h) => el("option", { value: h.codigo }, h.codigo))));
+      if (r.hormigon && !planHormigonesCatalogo().some((h) => h.codigo === r.hormigon)) selH.appendChild(el("option", { value: r.hormigon }, r.hormigon));
+      selH.value = r.hormigon || "";
+      selH.addEventListener("change", () => guardarCampo({ hormigon: selH.value }, "Hormigón actualizado", () => { selH.value = r.hormigon || ""; }));
+      tr.appendChild(el("td", {}, selH));
+      const chk = el("input", { type: "checkbox", title: "Con bomba" });
+      chk.checked = !!r.bombeado;
+      chk.addEventListener("change", () => guardarCampo({ bombeado: chk.checked }, chk.checked ? "Con bomba" : "Sin bomba", () => { chk.checked = !!r.bombeado; }));
+      tr.appendChild(el("td", { style: "text-align:center" }, chk));
+      const inN = el("input", { type: "text", class: "plan-inline plan-inline-notas", value: r.observaciones || "", placeholder: "Notas" });
+      inN.addEventListener("change", () => guardarCampo({ observaciones: inN.value.trim() }, "Notas actualizadas", () => { inN.value = r.observaciones || ""; }));
+      tr.appendChild(el("td", { style: "white-space:normal" }, inN));
+    } else {
+      tr.appendChild(el("td", { style: "text-align:right" }, fmtM3(r.m3)));
+      tr.appendChild(el("td", {}, r.hormigon));
+      tr.appendChild(el("td", {}, r.bombeado ? "Bomba" : "-"));
+      tr.appendChild(el("td", { style: "white-space:normal" }, [el("span", { class: "badge si" }, "Cargado"), r.observaciones ? " " : null, r.observaciones || ""]));
+    }
     const acc = el("td", { style: "white-space:nowrap" });
     [["↑", "Subir", () => planMover(r, -1)], ["↓", "Bajar", () => planMover(r, 1)], ["✎", "Editar", () => planEditarFila(r)], ["✕", "Sacar", () => planBorrarFila(r)]]
       .forEach(([t, title, fn]) => {
