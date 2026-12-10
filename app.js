@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "3.0.11";
+const APP_VERSION = "3.0.12";
 const URL_APP_OFICIAL = "https://joelgra08.github.io/control-hormigon/";
 
 // ---------- Bloqueo de versiones viejas ----------

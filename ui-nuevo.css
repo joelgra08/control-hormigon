@@ -220,3 +220,5 @@ input.plan-inline:focus, select.plan-inline:focus { border-color: var(--primary)
 input.plan-inline-m3 { width: 70px; text-align: right; }
 input.plan-inline-notas { width: 100%; min-width: 160px; }
 select.plan-inline { min-width: 74px; }
+
+.plan-nav-dia button { min-width: 38px; padding: 8px 10px; font-size: 18px; line-height: 1; }

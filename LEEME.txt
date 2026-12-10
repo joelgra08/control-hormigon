@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.12
+- Plan del día: los botones de fecha muestran solo flechas (« ‹ › »). Al pasar el cursor dicen "Lunes anterior", "Día anterior", etc.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.11
 - Plan del día cargado: m³, hormigón, bomba y notas se editan directo en la tabla (sin el lápiz) y se guardan solos al cambiarlos. Las filas ya conciliadas ("Cargado") quedan solo de lectura.
 
