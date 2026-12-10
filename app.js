@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "3.0.0";
+const APP_VERSION = "3.0.1";
 
 const state = {
   miPerfil: null, // { nombre, puesto, rol } de la persona logueada
@@ -3773,7 +3773,7 @@ document.addEventListener("DOMContentLoaded", () => {
       b.setAttribute("aria-checked", oscuro ? "true" : "false");
       b.title = oscuro ? "Pasar a modo claro" : "Pasar a modo oscuro";
       const t = b.querySelector(".tema-txt");
-      if (t) t.textContent = oscuro ? "Modo claro" : "Modo oscuro";
+      if (t) t.textContent = "Modo oscuro";
     }
   };
   const iniciar = () => {
