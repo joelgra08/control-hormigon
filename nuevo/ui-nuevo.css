@@ -12,7 +12,7 @@ input, select, textarea, button { font-family: inherit; }
 #app { grid-template-columns: 236px minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 100vh; }
 #app > header.topbar { grid-column: 1 / -1; grid-row: 1; }
 #app > nav.tabs { grid-column: 1; grid-row: 2; }
-#app > main { grid-column: 2; grid-row: 2; width: 100%; padding: 26px 32px 60px; margin: 0; max-width: 1480px; min-width: 0; }
+#app > main { grid-column: 2; grid-row: 2; width: 100%; padding: 26px 32px 60px; margin: 0 auto; max-width: 1480px; min-width: 0; }
 
 /* ---------- Barra superior ---------- */
 header.topbar {
