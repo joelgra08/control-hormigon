@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 2.27.5
+- Pedidos de hierro: la factura siempre se llama "Factura 1", "Factura 2"... (antes, con una sola decía "Ver factura").
+
 QUÉ CAMBIÓ EN LA VERSIÓN 2.27.4
 - Orden en pantalla: lo más nuevo arriba también en Probetas, en el detalle del Resumen mensual y en "m³ recibidos por día". Los Excel/PDF siguen en orden cronológico.
 

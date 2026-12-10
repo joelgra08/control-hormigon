@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "2.27.4";
+const APP_VERSION = "2.27.5";
 
 const state = {
   miPerfil: null, // { nombre, puesto, rol } de la persona logueada
@@ -1626,7 +1626,7 @@ function renderHierro() {
     const facturas = facturasDePedido(p);
     if (facturas.length > 0) {
       facturas.forEach((f, idx) => {
-        const btnVer = el("button", { class: "ghost", title: f.nombre, style: "margin:2px" }, facturas.length > 1 ? `Factura ${idx + 1}` : "Ver factura");
+        const btnVer = el("button", { class: "ghost", title: f.nombre, style: "margin:2px" }, `Factura ${idx + 1}`);
         btnVer.addEventListener("click", () => abrirFactura(f.path));
         tdFactura.appendChild(btnVer);
       });
