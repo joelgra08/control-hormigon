@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.3
+- Celular: cabezal ordenado en dos filas, todo un poco más chico y barra inferior más alta (para que no se confunda con el gesto del borde del teléfono). En el celular "Guardado" se ve como un puntito verde y no se muestra el nombre del usuario.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.0
 - La interfaz nueva pasa a llamarse versión 3. Las primeras 3 veces que cada usuario entra (en cada navegador) aparece un cartel de bienvenida con lo que cambió.
 
