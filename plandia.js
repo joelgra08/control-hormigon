@@ -719,7 +719,7 @@ function renderPlanRemitosForm() {
     tr.appendChild(inpHora("horaDescarga"));
     const tdP = el("td", { style: "white-space:nowrap" });
     ["p1", "p2", "p3"].forEach((k) => {
-      const pi = el("input", { type: "number", value: r[k] ?? "", style: "width:62px", placeholder: "-", "data-pi": String(i), "data-pk": k, title: "Dejalo vacío si este remito no lleva probetas" });
+      const pi = el("input", { type: "number", value: r[k] ?? "", style: "width:82px", placeholder: "-", "data-pi": String(i), "data-pk": k, title: "Dejalo vacío si este remito no lleva probetas" });
       pi.addEventListener("input", () => {
         r[k] = pi.value;
         const hay = ["p1", "p2", "p3"].some((x) => (r[x] ?? "") !== "");
