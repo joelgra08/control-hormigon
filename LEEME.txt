@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.5
+- Seguridad: la app solo se conecta al servidor si está abierta desde su dirección oficial. Una copia guardada con Ctrl+S (archivo .html) muestra un aviso y no funciona. Las copias guardadas antes de la 3.0.5 se frenan con el bloqueo del servidor (SQL "Rechazar origen null").
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.4
 - Bloqueo de versiones viejas: el archivo version.json define la versión mínima. Si una copia de la app es más vieja (por ej. un HTML guardado con Ctrl+S), muestra un aviso y pide abrir la versión actual. Para forzar una actualización, subir el número "minima" de version.json. Las copias guardadas antes de la 3.0.4 no tienen esta revisión.
 
