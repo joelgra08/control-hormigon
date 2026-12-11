@@ -62,6 +62,23 @@ function progFechaLarga(iso) { return `${progFechaCorta(iso)}-${progParse(iso).g
 function progEsBomba(texto) { return /bomba/i.test(texto || ""); }
 function progPuedeEditar() { return puedeAgregar(); }
 
+// ---------- Grupos de llenado ----------
+// Un llenado puede juntar varios elementos (por ejemplo, un camión que se
+// reparte entre piezas chicas). Cada línea lleva sus m³ netos y un % de
+// desperdicio; la fila guarda el total a pedir en "m3" y los nombres juntos
+// en "elemento", así la planilla, el PDF y los avisos siguen funcionando igual.
+const progR2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const progTotalLinea = (l) => progR2((Number(l.m3) || 0) * (1 + (Number(l.desp) || 0) / 100));
+const progFmtPct = (n) => `${String(Number(n) || 0).replace(".", ",")}%`;
+function progLineasDeFila(r) {
+  if (Array.isArray(r.lineas) && r.lineas.length) return r.lineas;
+  return [{ elemento: r.elemento || "", m3: r.m3, desp: 0 }];
+}
+function progEsGrupo(r) {
+  return Array.isArray(r.lineas) && r.lineas.length > 0 && (r.lineas.length > 1 || r.lineas.some((l) => Number(l.desp) > 0));
+}
+const progExpandidos = new Set(); // ids de los llenados desplegados en la lista
+
 // ---------- Carga ----------
 // No usa DB.getAll a propósito: si la tabla todavía no fue creada en el
 // servidor, acá se detecta y se avisa en la pestaña, sin tirar un error en
@@ -159,9 +176,11 @@ function progRenderHormigones(valor) {
 function progOnSinLlenadosChange() {
   const f = progForm();
   const sin = f.prog_sinLlenados.checked;
-  ["prog_hora", "prog_bombeado", "prog_hormigon", "prog_elemento", "prog_m3"].forEach((n) => { f[n].disabled = sin; });
+  ["prog_hora", "prog_bombeado", "prog_hormigon"].forEach((n) => { f[n].disabled = sin; });
+  const wrap = $("#progLineasWrap");
+  if (wrap) wrap.style.display = sin ? "none" : "";
   f.prog_notas.placeholder = sin ? PROG_MOTIVO_DEFAULT : "Ej: Llaneado";
-  $("#prog_notasLabel").textContent = sin ? "Motivo" : "Notas";
+  $("#prog_notasLabel").textContent = sin ? "Motivo" : "Notas (una sola por llenado)";
 }
 
 // Limpia el formulario sin tocar la casilla "Aviso a Cielo Azul" (es una
@@ -185,8 +204,64 @@ function progResetForm(mantener) {
     f.prog_bombeado.value = previo.bombeado;
     f.prog_hormigon.value = previo.hormigon;
   }
+  progSetLineas([{}]);
   progOnSinLlenadosChange();
   progActualizarTituloForm();
+}
+
+// Líneas del formulario (elemento / m³ netos / % desp)
+function progLineaEl(l) {
+  const val = (v) => (v === null || v === undefined ? "" : String(v));
+  const fila = el("div", { class: "prog-linea" }, [
+    el("input", { type: "text", class: "pl-el", placeholder: "Elemento (ej: Losa N106 S1)", autocomplete: "off", value: val(l.elemento) }),
+    el("input", { type: "number", step: "0.01", min: "0", class: "pl-m3", placeholder: "m³ netos", value: val(l.m3) }),
+    el("input", { type: "number", step: "1", min: "0", max: "100", class: "pl-desp", placeholder: "% desp.", value: val(Number(l.desp) ? l.desp : "") }),
+    el("span", { class: "pl-tot" }, ""),
+    el("button", { type: "button", class: "ghost pl-del", title: "Quitar este elemento" }, "✕"),
+  ]);
+  return fila;
+}
+
+function progSetLineas(lineas) {
+  const cont = $("#progLineas");
+  if (!cont) return;
+  cont.innerHTML = "";
+  (lineas && lineas.length ? lineas : [{}]).forEach((l) => cont.appendChild(progLineaEl(l)));
+  progActualizarTotalForm();
+}
+
+function progActualizarTotalForm() {
+  const cont = $("#progLineas");
+  if (!cont) return;
+  const filas = $all(".prog-linea", cont);
+  let total = 0, conDatos = 0;
+  filas.forEach((f) => {
+    const m3 = Number(f.querySelector(".pl-m3").value), desp = Number(f.querySelector(".pl-desp").value);
+    const t = m3 > 0 ? progTotalLinea({ m3, desp }) : 0;
+    f.querySelector(".pl-tot").textContent = t ? `${fmtM3(t)} m³` : "";
+    f.querySelector(".pl-del").style.visibility = filas.length > 1 ? "visible" : "hidden";
+    if (t) { total += t; conDatos++; }
+  });
+  const hayDesp = filas.some((f) => Number(f.querySelector(".pl-desp").value) > 0);
+  $("#progTotalForm").textContent = conDatos && (conDatos > 1 || hayDesp) ? `Total a pedir: ${fmtM3(progR2(total))} m³` : "";
+}
+
+// Devuelve { lineas } o { error, foco }.
+function progLeerLineas() {
+  const filas = $all(".prog-linea", $("#progLineas"));
+  const out = [];
+  for (const f of filas) {
+    const inEl = f.querySelector(".pl-el"), inM3 = f.querySelector(".pl-m3"), inD = f.querySelector(".pl-desp");
+    const elem = inEl.value.trim();
+    if (!elem && inM3.value === "" && inD.value === "") continue;
+    const m3 = Number(inM3.value), desp = inD.value === "" ? 0 : Number(inD.value);
+    if (!elem) return { error: "Falta el nombre del elemento", foco: inEl };
+    if (inM3.value === "" || isNaN(m3) || m3 <= 0) return { error: `Faltan los m³ de "${elem}"`, foco: inM3 };
+    if (isNaN(desp) || desp < 0 || desp > 100) return { error: `El % de desperdicio de "${elem}" no es válido (0 a 100)`, foco: inD };
+    out.push({ elemento: elem, m3: progR2(m3), desp });
+  }
+  if (!out.length) return { error: "Falta el elemento", foco: filas[0]?.querySelector(".pl-el") };
+  return { lineas: out };
 }
 
 function progActualizarTituloForm() {
@@ -206,14 +281,13 @@ function progCargarEnForm(fila, comoNuevo) {
   f.prog_hora.value = fila.hora || "";
   f.prog_bombeado.value = PROG_BOMBEADO.includes(fila.bombeado) ? fila.bombeado : PROG_BOMBEADO[0];
   progRenderHormigones(fila.tipoHormigon || "");
-  f.prog_elemento.value = fila.elemento || "";
-  f.prog_m3.value = fila.m3 ?? "";
+  progSetLineas(fila.sinLlenados ? [{}] : progLineasDeFila(fila));
   f.prog_notas.value = fila.notas || "";
   f.prog_sinLlenados.checked = !!fila.sinLlenados;
   progOnSinLlenadosChange();
   progActualizarTituloForm();
   $("#progFormPanel").scrollIntoView({ behavior: "smooth", block: "start" });
-  (fila.sinLlenados ? f.prog_notas : f.prog_elemento).focus();
+  (fila.sinLlenados ? f.prog_notas : $(".pl-el", $("#progLineas"))).focus();
 }
 
 async function progOnSubmit(e) {
@@ -223,12 +297,17 @@ async function progOnSubmit(e) {
   const sin = f.prog_sinLlenados.checked;
   const fecha = f.prog_fecha.value;
   if (!fecha) return toast("Falta la fecha", "error");
-  const m3 = f.prog_m3.value === "" ? null : Number(f.prog_m3.value);
+  let elemento = null, m3 = null, lineas = null;
   if (!sin) {
     if (!f.prog_hormigon.value) { f.prog_hormigon.focus(); return toast("Falta el tipo de hormigón", "error"); }
-    if (!f.prog_elemento.value.trim()) { f.prog_elemento.focus(); return toast("Falta el elemento", "error"); }
-    if (m3 === null || isNaN(m3) || m3 <= 0) { f.prog_m3.focus(); return toast("Faltan los m3", "error"); }
+    const lec = progLeerLineas();
+    if (lec.error) { lec.foco?.focus(); return toast(lec.error, "error"); }
+    elemento = lec.lineas.map((l) => l.elemento).join(" + ");
+    m3 = progR2(lec.lineas.reduce((a, l) => a + progTotalLinea(l), 0));
+    // Un llenado de un solo elemento y sin desperdicio se guarda como siempre.
+    lineas = lec.lineas.length > 1 || lec.lineas.some((l) => l.desp > 0) ? lec.lineas : null;
   }
+  const previa = state.prog.editingId ? state.programacion.find((r) => r.id === state.prog.editingId) : null;
   const fila = {
     id: state.prog.editingId || uid("prog"),
     obraId: state.obraId,
@@ -237,8 +316,10 @@ async function progOnSubmit(e) {
     hora: sin ? null : (f.prog_hora.value || null),
     bombeado: sin ? null : f.prog_bombeado.value,
     tipoHormigon: sin ? null : (f.prog_hormigon.value || null),
-    elemento: sin ? null : f.prog_elemento.value.trim(),
-    m3: sin ? null : m3,
+    elemento,
+    m3,
+    lineas,
+    llego: !sin && !!previa?.llego,
     notas: f.prog_notas.value.trim() || (sin ? PROG_MOTIVO_DEFAULT : null),
     sinLlenados: sin,
   };
@@ -253,7 +334,7 @@ async function progOnSubmit(e) {
   renderProgramacion();
   toast(editando ? "Llenado actualizado" : "Llenado agregado", "ok");
   progAvisarCambio(editando ? "modificado" : "agregado", fila, anterior);
-  if (!sin) progForm().prog_elemento.focus();
+  if (!sin) $(".pl-el", $("#progLineas"))?.focus();
 }
 
 async function progBorrar(fila) {
@@ -322,6 +403,7 @@ function renderProgramacion() {
   const filas = progFilas(zona, state.prog.desde, state.prog.hasta);
   const dias = progAgruparPorDia(filas);
   root.innerHTML = "";
+  renderProgAvance();
 
   const todas = progFilas("TODAS", state.prog.desde, state.prog.hasta).filter((r) => !r.sinLlenados);
   const suma = (z) => todas.filter((r) => r.zona === z).reduce((a, r) => a + (r.m3 || 0), 0);
@@ -386,25 +468,46 @@ function renderProgramacion() {
     const tabla = el("table");
     const cols = ["Hora llegada", "Bombeado", "Tipo hormigón", "Elemento", "m³", "Notas"];
     if (unificado) cols.push("Zona");
+    const verLlego = esAdmin();
+    if (verLlego) cols.push("Llegó");
     if (editor) cols.push("");
-    const clases = { "Hora llegada": "c-hora", "Bombeado": "c-bomb", "Tipo hormigón": "c-tipo", "m³": "c-m3", "Notas": "c-notas", "Zona": "c-zona", "": "c-acc" };
+    const clases = { "Hora llegada": "c-hora", "Bombeado": "c-bomb", "Tipo hormigón": "c-tipo", "m³": "c-m3", "Notas": "c-notas", "Zona": "c-zona", "Llegó": "c-llego", "": "c-acc" };
     tabla.appendChild(el("thead", {}, el("tr", {}, cols.map((c) => el("th", clases[c] !== undefined ? { class: clases[c] } : {}, c)))));
     const tbody = el("tbody");
     // En las pestañas Torre / Basamento se muestran todas las filas de esa
     // zona (incluido su aviso de "sin llenados"), para poder editarlas o
     // borrarlas; la vista unificada muestra lo mismo que va a salir en el PDF.
     (unificado ? dia.filasVisibles : dia.filas).forEach((r) => {
-      const tr = el("tr", r.sinLlenados ? { class: "prog-sin" } : {});
+      const tr = el("tr", r.sinLlenados ? { class: "prog-sin" } : (r.llego && verLlego ? { class: "prog-llego" } : {}));
       if (r.sinLlenados) {
         tr.appendChild(el("td", { colspan: String(cols.length - (editor ? 1 : 0)) }, r.notas || PROG_MOTIVO_DEFAULT));
       } else {
         tr.appendChild(el("td", {}, r.hora || "-"));
         tr.appendChild(el("td", {}, el("span", { class: progEsBomba(r.bombeado) ? "prog-bomba" : "" }, r.bombeado || "-")));
         tr.appendChild(el("td", {}, r.tipoHormigon || "-"));
-        tr.appendChild(el("td", { style: "white-space:normal" }, r.elemento || "-"));
+        const tdEl = el("td", { style: "white-space:normal" });
+        if (progEsGrupo(r)) {
+          const abierto = progExpandidos.has(r.id);
+          tdEl.classList.add("prog-grupo");
+          tdEl.title = abierto ? "Tocá para ocultar los elementos" : "Tocá para ver los elementos del llenado";
+          tdEl.appendChild(el("span", { class: "prog-chev" }, abierto ? "▾" : "▸"));
+          tdEl.appendChild(document.createTextNode(` ${r.elemento || "-"} `));
+          tdEl.appendChild(el("span", { class: "prog-tag" }, `${r.lineas.length} elemento${r.lineas.length === 1 ? "" : "s"}`));
+          tdEl.addEventListener("click", () => {
+            if (progExpandidos.has(r.id)) progExpandidos.delete(r.id); else progExpandidos.add(r.id);
+            renderProgramacion();
+          });
+        } else tdEl.appendChild(document.createTextNode(r.elemento || "-"));
+        tr.appendChild(tdEl);
         tr.appendChild(el("td", { style: "text-align:right" }, fmtM3(r.m3)));
         tr.appendChild(el("td", { style: "white-space:normal" }, r.notas || ""));
         if (unificado) tr.appendChild(el("td", {}, PROG_ZONAS[r.zona] || r.zona));
+        if (verLlego) {
+          const chk = el("input", { type: "checkbox", class: "prog-llego-chk", title: "Marcar que este hormigón ya llegó a obra" });
+          chk.checked = !!r.llego;
+          chk.addEventListener("change", () => progMarcarLlego(r, chk.checked));
+          tr.appendChild(el("td", { style: "text-align:center" }, chk));
+        }
       }
       if (editor) {
         tr.draggable = true;
@@ -436,11 +539,89 @@ function renderProgramacion() {
         tr.appendChild(td);
       }
       tbody.appendChild(tr);
+      if (!r.sinLlenados && progEsGrupo(r) && progExpandidos.has(r.id)) {
+        const det = el("table", { class: "prog-detalle-tabla" });
+        det.appendChild(el("thead", {}, el("tr", {}, [
+          el("th", {}, "Elemento"), el("th", { class: "r" }, "m³ netos"), el("th", { class: "r" }, "Desp."), el("th", { class: "r" }, "m³ a pedir"),
+        ])));
+        const tb = el("tbody");
+        let neto = 0;
+        r.lineas.forEach((l) => {
+          neto += Number(l.m3) || 0;
+          tb.appendChild(el("tr", {}, [
+            el("td", {}, l.elemento), el("td", { class: "r" }, fmtM3(l.m3)),
+            el("td", { class: "r" }, Number(l.desp) ? progFmtPct(l.desp) : "-"), el("td", { class: "r" }, fmtM3(progTotalLinea(l))),
+          ]));
+        });
+        tb.appendChild(el("tr", { class: "tot" }, [
+          el("td", {}, "Total del llenado"), el("td", { class: "r" }, fmtM3(progR2(neto))), el("td", {}, ""), el("td", { class: "r" }, fmtM3(r.m3)),
+        ]));
+        det.appendChild(tb);
+        tbody.appendChild(el("tr", { class: "prog-detalle" }, el("td", { colspan: String(cols.length) }, det)));
+      }
     });
     tabla.appendChild(tbody);
     bloque.appendChild(tabla);
     root.appendChild(bloque);
   });
+}
+
+// Tilde "llegó" (solo administrador): marca que ese llenado ya llegó a obra.
+async function progMarcarLlego(fila, valor) {
+  if (!esAdmin()) return;
+  const nueva = { ...fila, llego: !!valor };
+  try { await DB.put("programacion", nueva); } catch (err) { renderProgramacion(); return; }
+  const idx = state.programacion.findIndex((r) => r.id === fila.id);
+  if (idx >= 0) state.programacion[idx] = nueva;
+  renderProgramacion();
+}
+
+// Avance por tipo de hormigón del rango elegido (todas las zonas): cuánto se
+// pidió, cuánto ya llegó (llenados tildados) y cuánto resta.
+function renderProgAvance() {
+  const panel = $("#progAvancePanel");
+  if (!panel) return;
+  const ver = esAdmin() && state.programacionDisponible;
+  panel.style.display = ver ? "" : "none";
+  if (!ver) return;
+  const { desde, hasta } = state.prog;
+  const filas = progFilas("TODAS", desde, hasta).filter((r) => !r.sinLlenados && Number(r.m3) > 0);
+  const porTipo = new Map();
+  filas.forEach((r) => {
+    const t = r.tipoHormigon || "A definir";
+    const x = porTipo.get(t) || { tipo: t, pedido: 0, llego: 0, n: 0, nLlego: 0 };
+    x.pedido += Number(r.m3); x.n++;
+    if (r.llego) { x.llego += Number(r.m3); x.nLlego++; }
+    porTipo.set(t, x);
+  });
+  const orden = (t) => { const i = PROG_HORMIGONES.indexOf(t); return t === PROG_MORTERO ? 998 : (i < 0 ? 997 : i); };
+  const tipos = [...porTipo.values()].sort((a, b) => orden(a.tipo) - orden(b.tipo));
+  $("#progAvanceHint").textContent = desde && hasta
+    ? `Del ${progFechaCorta(desde)} al ${progFechaCorta(hasta)} (el rango de abajo). "Pedido" es lo programado; "Llegó" suma los llenados que tildás en la lista.`
+    : "Elegí las fechas Desde y Hasta.";
+  const cont = $("#progAvanceTabla");
+  cont.innerHTML = "";
+  if (!tipos.length) { cont.appendChild(el("div", { class: "empty-state" }, "No hay llenados programados en ese rango.")); return; }
+  const tabla = el("table", { class: "prog-avance" });
+  tabla.appendChild(el("thead", {}, el("tr", {}, [
+    el("th", {}, "Hormigón"), el("th", { class: "r" }, "Pedido"), el("th", { class: "r" }, "Llegó"), el("th", { class: "r" }, "Resta"), el("th", { class: "barra" }, ""),
+  ])));
+  const tb = el("tbody");
+  const fila = (x, total) => {
+    const resta = progR2(x.pedido - x.llego);
+    const pct = x.pedido > 0 ? Math.min(100, Math.round((x.llego / x.pedido) * 100)) : 0;
+    const barra = el("div", { class: "prog-barra", title: `${pct}% llegó` }, el("div", { style: `width:${pct}%` }));
+    return el("tr", total ? { class: "tot" } : {}, [
+      el("td", {}, x.tipo), el("td", { class: "r" }, `${fmtM3(progR2(x.pedido))} m³`),
+      el("td", { class: "r" }, `${fmtM3(progR2(x.llego))} m³`), el("td", { class: "r" + (resta > 0 ? " resta" : "") }, `${fmtM3(resta)} m³`),
+      el("td", { class: "barra" }, barra),
+    ]);
+  };
+  tipos.forEach((x) => tb.appendChild(fila(x, false)));
+  const horm = tipos.filter((x) => x.tipo !== PROG_MORTERO);
+  if (horm.length > 1) tb.appendChild(fila({ tipo: "Total hormigón", pedido: horm.reduce((a, x) => a + x.pedido, 0), llego: horm.reduce((a, x) => a + x.llego, 0) }, true));
+  tabla.appendChild(tb);
+  cont.appendChild(el("div", { class: "table-scroll" }, tabla));
 }
 
 // ---------- Exportar a PDF (Torre + Basamento unificados por día) ----------
@@ -952,6 +1133,24 @@ function bindProgramacionHandlers() {
   f.addEventListener("submit", progOnSubmit);
   f.prog_sinLlenados.addEventListener("change", progOnSinLlenadosChange);
   $("#btnProgCancelar").addEventListener("click", () => progResetForm(true));
+  const contL = $("#progLineas");
+  contL.addEventListener("input", progActualizarTotalForm);
+  contL.addEventListener("click", (e) => {
+    const b = e.target.closest(".pl-del");
+    if (!b) return;
+    if ($all(".prog-linea", contL).length > 1) b.closest(".prog-linea").remove();
+    progActualizarTotalForm();
+  });
+  $("#btnProgAgregarLinea").addEventListener("click", () => {
+    const l = progLineaEl({});
+    contL.appendChild(l);
+    progActualizarTotalForm();
+    l.querySelector(".pl-el").focus();
+  });
+  $("#btnProgMes").addEventListener("click", () => {
+    const h = new Date();
+    progSetRango(progISO(new Date(h.getFullYear(), h.getMonth(), 1)), progISO(new Date(h.getFullYear(), h.getMonth() + 1, 0)));
+  });
 
   const onRango = () => {
     state.prog.desde = $("#progDesde").value;

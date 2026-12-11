@@ -821,3 +821,49 @@ tr.hierro-fila { cursor: pointer; }
 #tablaPlanRemitos input[type="number"] { -moz-appearance: textfield; appearance: textfield; padding-left: 6px; padding-right: 6px; text-align: center; font-variant-numeric: tabular-nums; }
 #tablaPlanRemitos input[type="number"]::-webkit-inner-spin-button,
 #tablaPlanRemitos input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+
+/* ---------- Programación: grupos de llenado y avance (admin) ---------- */
+.prog-linea { display: grid; grid-template-columns: minmax(0, 1fr) 110px 90px 92px 32px; gap: 8px; align-items: center; margin: 0 0 6px; }
+.prog-linea .pl-tot { text-align: right; font-weight: 600; font-size: 13px; color: var(--muted); }
+.prog-linea .pl-del { padding: 3px 7px; }
+.prog-lineas-pie { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 2px; }
+.prog-total-form { font-weight: 600; font-size: 14px; }
+td.prog-grupo { cursor: pointer; }
+.prog-chev { color: var(--muted); display: inline-block; width: 12px; }
+.prog-tag { background: var(--tint2, #eef2ef); color: var(--muted); border-radius: 6px; padding: 1px 7px; font-size: 11.5px; white-space: nowrap; }
+.prog-dia th.c-llego { width: 64px; text-align: center; }
+.prog-dia tr.prog-llego td { background: #eef7f0; }
+.prog-dia tbody tr.prog-detalle td { padding: 4px 12px 10px 34px; background: var(--tint, #f4f7f5); }
+.prog-detalle-tabla { width: 100%; min-width: 0 !important; table-layout: auto !important; font-size: 13px; }
+.prog-detalle-tabla th, .prog-detalle-tabla td { padding: 4px 8px; background: transparent !important; position: static; }
+.prog-detalle-tabla .r { text-align: right; }
+.prog-detalle-tabla tr.tot td { font-weight: 600; border-top: 1px solid var(--border); }
+table.prog-avance { width: 100%; }
+table.prog-avance .r { text-align: right; }
+table.prog-avance td.resta { font-weight: 600; }
+table.prog-avance tr.tot td { font-weight: 600; background: var(--tint, #f4f7f5); }
+table.prog-avance .barra { width: 22%; min-width: 80px; }
+.prog-barra { height: 8px; background: var(--tint2, #e3eae5); border-radius: 4px; overflow: hidden; }
+.prog-barra div { height: 100%; background: var(--accent, #2f6b49); }
+@media (max-width: 700px) {
+  .prog-linea { grid-template-columns: minmax(0, 1fr) 1fr 1fr 32px; }
+  .prog-linea .pl-el { grid-column: 1 / -1; }
+  .prog-linea .pl-tot { grid-column: 1 / 3; text-align: left; }
+  .prog-dia tbody tr.prog-detalle td { grid-column: 1 / -1; padding-left: 12px; }
+  .prog-dia .prog-detalle-tabla, .prog-dia .prog-detalle-tabla tbody { display: table; }
+  .prog-dia .prog-detalle-tabla thead { display: table-header-group; }
+  .prog-dia .prog-detalle-tabla tbody { display: table-row-group; }
+  .prog-dia .prog-detalle-tabla tr { display: table-row; padding: 0; border: none; }
+  .prog-dia .prog-detalle-tabla td, .prog-dia .prog-detalle-tabla th { display: table-cell; font-size: 13px; }
+  .prog-dia .prog-detalle-tabla td::before { content: none; }
+}
+/* columnas más compactas para que el nombre del llenado (a veces largo) tenga lugar */
+.prog-dia th.c-hora { width: 84px; }
+.prog-dia th.c-bomb { width: 112px; }
+.prog-dia th.c-tipo { width: 132px; }
+.prog-dia th.c-m3 { width: 72px; }
+.prog-dia th.c-notas { width: 16%; }
+.prog-dia th.c-llego { width: 54px; }
+.prog-dia th.c-acc { width: 140px; }
+.prog-dia thead th { white-space: normal; }
