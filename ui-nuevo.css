@@ -222,3 +222,34 @@ input.plan-inline-notas { width: 100%; min-width: 160px; }
 select.plan-inline { min-width: 74px; }
 
 .plan-nav-dia button { min-width: 38px; padding: 8px 10px; font-size: 18px; line-height: 1; }
+
+
+/* ---------- Menú lateral minimizable (solo pantallas grandes) ---------- */
+.nav-mini-btn { display: none; }
+@media (min-width: 901px) {
+  .nav-mini-btn {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 36px; height: 36px; padding: 0; border: none; border-radius: 9px;
+    background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .nav-mini-btn:hover { background: var(--tint2); color: var(--text); }
+  .nav-mini-btn .nm-chev { transition: transform .18s; transform-origin: 15.2px 12px; }
+  html[data-nav-mini] .nav-mini-btn .nm-chev { transform: scaleX(-1); }
+
+  html[data-nav-mini] #app { grid-template-columns: 64px minmax(0, 1fr); }
+  html[data-nav-mini] nav.tabs {
+    position: fixed; top: 62px; left: 0; width: 64px; z-index: 75;
+    padding-left: 10px; padding-right: 10px; overflow-x: hidden;
+    transition: width .18s ease, box-shadow .18s ease;
+  }
+  html[data-nav-mini] nav.tabs:hover,
+  html[data-nav-mini] nav.tabs:focus-within { width: 236px; box-shadow: 8px 0 24px rgba(0,0,0,.14); padding-left: 12px; padding-right: 12px; }
+  /* cerrado: solo íconos, centrados, sin textos ni títulos de grupo */
+  html[data-nav-mini] nav.tabs:not(:hover):not(:focus-within) button { font-size: 0; gap: 0; justify-content: center; padding-left: 0; padding-right: 0; }
+  html[data-nav-mini] nav.tabs:not(:hover):not(:focus-within) .nav-grp { font-size: 0; padding: 0; margin: 8px 10px; border-top: 1px solid var(--border); }
+  html[data-nav-mini] nav.tabs:not(:hover):not(:focus-within) .nav-grp:first-child { display: none; }
+  /* el pie (autor y versión) solo aparece con el menú abierto */
+  html[data-nav-mini] .footer-note { display: none; }
+  html[data-nav-mini] #app:has(nav.tabs:hover) .footer-note,
+  html[data-nav-mini] #app:has(nav.tabs:focus-within) .footer-note { display: block; z-index: 76; }
+}

@@ -2,6 +2,10 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.14
+- La paleta "Bordeaux" pasó a ser "Rojo oscuro", tomada del rojo del logo de DECC (sin tonos rosados ni violetas). Las obras que tenían Bordeaux se ven en rojo oscuro.
+- Menú lateral minimizable (pantallas grandes): el botón de arriba a la izquierda lo deja finito, solo con íconos. Al acercar el cursor se abre y al alejarlo se cierra; tocando el botón de nuevo queda fijo abierto. Se recuerda la elección en cada navegador.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.13
 - Programación: grupos de llenado. Un llenado puede tener varios elementos, cada uno con sus m³ netos y su % de desperdicio. La fila muestra el total a pedir y se despliega al tocarla para ver cada elemento. Las notas siguen siendo una sola por llenado. La planilla, el PDF y los avisos usan el total y los nombres juntos.
 - Programación (solo administrador): tilde "Llegó" en cada llenado y un cuadro "Avance de hormigón" con lo pedido, lo que llegó y lo que resta por tipo de hormigón en el rango de fechas elegido (botón "Este mes").

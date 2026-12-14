@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "3.0.13";
+const APP_VERSION = "3.0.14";
 const URL_APP_OFICIAL = "https://joelgra08.github.io/control-hormigon/";
 
 // ---------- Bloqueo de versiones viejas ----------
@@ -533,7 +533,30 @@ function renderAll() {
 }
 
 // ---------- Tabs ----------
+// Menú lateral: "fijo" (abierto) o "mini" (solo íconos; se abre al acercar el cursor).
+// La elección se recuerda en este navegador.
+function navAplicarMini(mini) {
+  document.documentElement.toggleAttribute("data-nav-mini", !!mini);
+  const b = document.getElementById("btnNavMini");
+  if (b) {
+    b.setAttribute("aria-pressed", mini ? "true" : "false");
+    b.title = mini ? "Fijar el menú abierto" : "Minimizar el menú";
+    b.setAttribute("aria-label", b.title);
+  }
+  try { localStorage.setItem("navMini", mini ? "1" : "0"); } catch (e) { /* sin storage */ }
+}
+function bindNavMini() {
+  const b = document.getElementById("btnNavMini");
+  if (!b) return;
+  navAplicarMini(document.documentElement.hasAttribute("data-nav-mini"));
+  b.addEventListener("click", () => {
+    navAplicarMini(!document.documentElement.hasAttribute("data-nav-mini"));
+    b.blur(); // que no quede abierto por el foco después de tocar
+  });
+}
+
 function bindTabs() {
+  bindNavMini();
   $all("nav.tabs button").forEach((btn) => {
     btn.addEventListener("click", () => showTab(btn.dataset.tab));
   });
@@ -816,7 +839,7 @@ function openObraModal(obra) {
     form.proximaProbeta.value = obra.proximaProbeta ?? "";
     form.logoUrl.value = obra.logoUrl || "";
     form.webUrl.value = obra.webUrl || "";
-    form.paleta.value = obra.paleta || "verde";
+    form.paleta.value = obra.paleta === "bordeaux" ? "rojo" : (obra.paleta || "verde");
   } else {
     form.id.value = "";
     form.logoUrl.value = "";
