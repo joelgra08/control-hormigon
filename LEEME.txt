@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.19
+- Programación: el total de cada llenado se redondea siempre hacia arriba a m³ cerrados (los camiones se piden así). Cada elemento y su % de desperdicio admiten decimales; el formulario muestra la suma exacta y el total a pedir.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.18
 - Programación: el % de desperdicio de cada elemento admite hasta dos decimales (por ejemplo 7,5).
 

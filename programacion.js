@@ -69,6 +69,8 @@ function progPuedeEditar() { return puedeAgregar(); }
 // en "elemento", así la planilla, el PDF y los avisos siguen funcionando igual.
 const progR2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const progTotalLinea = (l) => progR2((Number(l.m3) || 0) * (1 + (Number(l.desp) || 0) / 100));
+// Los camiones se piden en m³ cerrados: el total del llenado siempre se redondea hacia arriba.
+const progPedirCerrado = (suma) => Math.ceil(progR2(suma));
 const progFmtPct = (n) => `${String(Number(n) || 0).replace(".", ",")}%`;
 function progLineasDeFila(r) {
   if (Array.isArray(r.lineas) && r.lineas.length) return r.lineas;
@@ -242,8 +244,10 @@ function progActualizarTotalForm() {
     f.querySelector(".pl-del").style.visibility = filas.length > 1 ? "visible" : "hidden";
     if (t) { total += t; conDatos++; }
   });
-  const hayDesp = filas.some((f) => Number(f.querySelector(".pl-desp").value) > 0);
-  $("#progTotalForm").textContent = conDatos && (conDatos > 1 || hayDesp) ? `Total a pedir: ${fmtM3(progR2(total))} m³` : "";
+  const pedir = progPedirCerrado(total);
+  $("#progTotalForm").textContent = conDatos
+    ? `Total a pedir: ${fmtM3(pedir)} m³` + (progR2(total) !== pedir ? ` (suma ${fmtM3(progR2(total))}, redondeado hacia arriba)` : "")
+    : "";
 }
 
 // Devuelve { lineas } o { error, foco }.
@@ -303,7 +307,7 @@ async function progOnSubmit(e) {
     const lec = progLeerLineas();
     if (lec.error) { lec.foco?.focus(); return toast(lec.error, "error"); }
     elemento = lec.lineas.map((l) => l.elemento).join(" + ");
-    m3 = progR2(lec.lineas.reduce((a, l) => a + progTotalLinea(l), 0));
+    m3 = progPedirCerrado(lec.lineas.reduce((a, l) => a + progTotalLinea(l), 0));
     // Un llenado de un solo elemento y sin desperdicio se guarda como siempre.
     lineas = lec.lineas.length > 1 || lec.lineas.some((l) => l.desp > 0) ? lec.lineas : null;
   }
@@ -535,16 +539,16 @@ function renderProgramacion() {
           el("th", {}, "Elemento"), el("th", { class: "r" }, "m³ netos"), el("th", { class: "r" }, "Desp."), el("th", { class: "r" }, "m³ a pedir"),
         ])));
         const tb = el("tbody");
-        let neto = 0;
+        let neto = 0, sumaLin = 0;
         r.lineas.forEach((l) => {
-          neto += Number(l.m3) || 0;
+          neto += Number(l.m3) || 0; sumaLin += progTotalLinea(l);
           tb.appendChild(el("tr", {}, [
             el("td", {}, l.elemento), el("td", { class: "r" }, fmtM3(l.m3)),
             el("td", { class: "r" }, Number(l.desp) ? progFmtPct(l.desp) : "-"), el("td", { class: "r" }, fmtM3(progTotalLinea(l))),
           ]));
         });
         tb.appendChild(el("tr", { class: "tot" }, [
-          el("td", {}, "Total del llenado"), el("td", { class: "r" }, fmtM3(progR2(neto))), el("td", {}, ""), el("td", { class: "r" }, fmtM3(r.m3)),
+          el("td", {}, progR2(sumaLin) !== Number(r.m3) ? `Total a pedir (suma ${fmtM3(progR2(sumaLin))}, redondeado hacia arriba)` : "Total del llenado"), el("td", { class: "r" }, fmtM3(progR2(neto))), el("td", {}, ""), el("td", { class: "r" }, fmtM3(r.m3)),
         ]));
         det.appendChild(tb);
         tbody.appendChild(el("tr", { class: "prog-detalle" }, el("td", { colspan: String(cols.length) }, det)));
