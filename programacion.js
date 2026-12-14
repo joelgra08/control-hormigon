@@ -215,7 +215,7 @@ function progLineaEl(l) {
   const fila = el("div", { class: "prog-linea" }, [
     el("input", { type: "text", class: "pl-el", placeholder: "Elemento (ej: Losa N106 S1)", autocomplete: "off", value: val(l.elemento) }),
     el("input", { type: "number", step: "0.01", min: "0", class: "pl-m3", placeholder: "m³ netos", value: val(l.m3) }),
-    el("input", { type: "number", step: "1", min: "0", max: "100", class: "pl-desp", placeholder: "% desp.", value: val(Number(l.desp) ? l.desp : "") }),
+    el("input", { type: "number", step: "0.01", min: "0", max: "100", class: "pl-desp", placeholder: "% desp.", value: val(Number(l.desp) ? l.desp : "") }),
     el("span", { class: "pl-tot" }, ""),
     el("button", { type: "button", class: "ghost pl-del", title: "Quitar este elemento" }, "✕"),
   ]);
