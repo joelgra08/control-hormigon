@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.20
+- Avance de hormigón: el botón "Copiar imagen" copia al portapapeles una imagen del cuadro del día (llenados con pedido, llegó y falta, más el resumen por hormigón) para pegarla en el grupo de WhatsApp. Si el navegador no permite copiar imágenes, la descarga como archivo.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.19
 - Programación: el total de cada llenado se redondea siempre hacia arriba a m³ cerrados (los camiones se piden así). Cada elemento y su % de desperdicio admiten decimales; el formulario muestra la suma exacta y el total a pedir.
 

@@ -642,22 +642,107 @@ function progAvanceResumen(filas) {
   return [...porTipo.values()].sort((a, b) => orden(a.tipo) - orden(b.tipo));
 }
 
-function progAvanceTexto(fecha, filas) {
-  const falta = (r) => Math.max(0, progR2(r.pedido - r.llego));
-  const lineas = [`Hormigón ${progDiaNombre(fecha).toLowerCase()} ${progFechaCorta(fecha)} — llegado / pedido`];
-  filas.forEach((r) => {
-    const h = progHoraHHMM(r.hora);
-    lineas.push(`${h ? h + " · " : ""}${r.tipoHormigon || "A definir"} · ${r.elemento || "-"}: ${fmtM3(r.llego)} de ${fmtM3(r.pedido)} m³${falta(r) > 0 ? ` (faltan ${fmtM3(falta(r))})` : ""}`);
-  });
-  lineas.push("");
+// Imagen del avance del día (mismo estilo del recuadro de los avisos), lista para pegar en WhatsApp.
+function progImagenAvance(fecha, filas) {
+  const W = 1000, ESC = 2, PAD = 10, LH = 22;
+  const FUENTE = "Calibri, 'Segoe UI', Arial, sans-serif";
+  const cols = [
+    { t: "Hora", w: 80 }, { t: "Hormigón", w: 210 }, { t: "Elemento", w: 350 },
+    { t: "Pedido m³", w: 120, der: true }, { t: "Llegó m³", w: 120, der: true }, { t: "Falta m³", w: 120, der: true },
+  ];
+  const medir = document.createElement("canvas").getContext("2d");
+  medir.font = `18px ${FUENTE}`;
+  const partir = (txt, ancho) => {
+    const lineas = []; let actual = "";
+    String(txt || "").split(/\s+/).filter(Boolean).forEach((pal) => {
+      const prueba = actual ? `${actual} ${pal}` : pal;
+      if (medir.measureText(prueba).width <= ancho || !actual) actual = prueba;
+      else { lineas.push(actual); actual = pal; }
+    });
+    if (actual) lineas.push(actual);
+    return lineas.length ? lineas : [""];
+  };
+  const falta = (x) => Math.max(0, progR2(x.pedido - x.llego));
+  const datos = filas.map((r) => ({
+    r, f: falta(r),
+    cel: [[progHoraHHMM(r.hora) || "-"], partir(`${r.tipoHormigon || "A definir"}${progEsBomba(r.bombeado) ? " (bomba)" : ""}`, cols[1].w - 2 * PAD),
+      partir(r.elemento || "-", cols[2].w - 2 * PAD), [fmtM3(r.pedido)], [fmtM3(r.llego)], [fmtM3(falta(r))]],
+  }));
   const res = progAvanceResumen(filas);
-  res.forEach((x) => lineas.push(`${x.tipo}: llegaron ${fmtM3(progR2(x.llego))} de ${fmtM3(progR2(x.pedido))} m³ — faltan ${fmtM3(Math.max(0, progR2(x.pedido - x.llego)))}`));
   const horm = res.filter((x) => x.tipo !== PROG_MORTERO);
-  if (horm.length > 1) {
-    const p = horm.reduce((a, x) => a + x.pedido, 0), l = horm.reduce((a, x) => a + x.llego, 0);
-    lineas.push(`Total: llegaron ${fmtM3(progR2(l))} de ${fmtM3(progR2(p))} m³ — faltan ${fmtM3(Math.max(0, progR2(p - l)))}`);
-  }
-  return lineas.join("\n");
+  const resFilas = res.map((x) => ({ tipo: x.tipo, pedido: x.pedido, llego: x.llego }));
+  if (horm.length > 1) resFilas.push({ tipo: "Total del día", pedido: horm.reduce((a, x) => a + x.pedido, 0), llego: horm.reduce((a, x) => a + x.llego, 0), total: true });
+
+  const altoFila = (d) => Math.max(...d.cel.map((x) => x.length)) * LH + 16;
+  const ALTO_TIT = 50, ALTO_CAB = 40, ALTO_SUB = 44, ALTO_RES = 38;
+  const alto = ALTO_TIT + ALTO_CAB + datos.reduce((a, d) => a + altoFila(d), 0) + ALTO_SUB + ALTO_CAB + resFilas.length * ALTO_RES;
+
+  const cv = document.createElement("canvas");
+  cv.width = W * ESC; cv.height = alto * ESC;
+  const g = cv.getContext("2d");
+  g.scale(ESC, ESC);
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, alto);
+  g.textBaseline = "middle";
+  const borde = (x, y, w, h, fondo) => {
+    if (fondo) { g.fillStyle = fondo; g.fillRect(x, y, w, h); }
+    g.strokeStyle = "#becdc4"; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  };
+  const xCol = (i) => cols.slice(0, i).reduce((a, c) => a + c.w, 0);
+  const cabecera = (y, titulos) => {
+    g.font = `bold 18px ${FUENTE}`; g.fillStyle = "#142d20";
+    titulos.forEach(({ i, span, t, der }) => {
+      const w = cols.slice(i, i + span).reduce((a, c) => a + c.w, 0), x = xCol(i);
+      borde(x, y, w, ALTO_CAB, "#d6ebdd");
+      g.fillStyle = "#142d20"; g.font = `bold 18px ${FUENTE}`;
+      g.textAlign = der ? "right" : "center";
+      g.fillText(t, der ? x + w - PAD : x + w / 2, y + ALTO_CAB / 2);
+    });
+  };
+
+  g.fillStyle = "#2f6b49"; g.fillRect(0, 0, W, ALTO_TIT);
+  g.fillStyle = "#ffffff"; g.font = `bold 24px ${FUENTE}`;
+  g.textAlign = "left"; g.fillText("Avance de hormigón", 14, ALTO_TIT / 2);
+  g.textAlign = "right"; g.fillText(`${progDiaNombre(fecha)} ${progFechaCorta(fecha)}`, W - 14, ALTO_TIT / 2);
+
+  let y = ALTO_TIT;
+  cabecera(y, cols.map((c, i) => ({ i, span: 1, t: c.t, der: c.der })));
+  y += ALTO_CAB;
+  datos.forEach((d) => {
+    const h = altoFila(d);
+    d.cel.forEach((lineas, i) => {
+      const col = cols[i], x = xCol(i);
+      borde(x, y, col.w, h, "#ffffff");
+      g.font = `${i === 5 ? "bold " : ""}18px ${FUENTE}`;
+      g.fillStyle = i === 5 ? (d.f > 0 ? "#b3413a" : "#2f6b49") : "#1c2620";
+      g.textAlign = col.der ? "right" : "left";
+      const tx = col.der ? x + col.w - PAD : x + PAD;
+      lineas.forEach((l, k) => {
+        const ty = y + 8 + LH / 2 + k * LH;
+        g.fillText(l, tx, ty);
+      });
+    });
+    y += h;
+  });
+
+  g.fillStyle = "#142d20"; g.font = `bold 20px ${FUENTE}`; g.textAlign = "left";
+  g.fillText("Resumen por hormigón", 14, y + ALTO_SUB / 2 + 6);
+  y += ALTO_SUB;
+  cabecera(y, [{ i: 0, span: 3, t: "Hormigón" }, { i: 3, span: 1, t: "Pedido", der: true }, { i: 4, span: 1, t: "Llegó", der: true }, { i: 5, span: 1, t: "Falta", der: true }]);
+  y += ALTO_CAB;
+  resFilas.forEach((x) => {
+    const f = falta(x), fondo = x.total ? "#eef2ef" : "#ffffff";
+    borde(0, y, xCol(3), ALTO_RES, fondo);
+    g.font = `${x.total ? "bold " : ""}18px ${FUENTE}`; g.fillStyle = "#1c2620"; g.textAlign = "left";
+    g.fillText(x.tipo, PAD, y + ALTO_RES / 2);
+    [[3, `${fmtM3(progR2(x.pedido))} m³`], [4, `${fmtM3(progR2(x.llego))} m³`], [5, `${fmtM3(f)} m³`]].forEach(([i, txt]) => {
+      borde(xCol(i), y, cols[i].w, ALTO_RES, fondo);
+      g.font = `${x.total || i === 5 ? "bold " : ""}18px ${FUENTE}`;
+      g.fillStyle = i === 5 ? (f > 0 ? "#b3413a" : "#2f6b49") : "#1c2620";
+      g.textAlign = "right"; g.fillText(txt, xCol(i) + cols[i].w - PAD, y + ALTO_RES / 2);
+    });
+    y += ALTO_RES;
+  });
+  return cv;
 }
 
 function renderProgAvance() {
@@ -750,12 +835,19 @@ async function progAvanceCopiar() {
   const fecha = state.prog.avanceFecha || progHoy();
   const filas = progAvanceFilasDelDia(fecha);
   if (!filas.length) return toast("No hay llenados en este día", "error");
-  const texto = progAvanceTexto(fecha, filas);
-  try { await navigator.clipboard.writeText(texto); toast("Copiado: pegalo en el grupo de WhatsApp", "ok"); }
-  catch (e) {
-    const ta = el("textarea", { style: "position:fixed;left:-9999px" }); ta.value = texto; document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); toast("Copiado: pegalo en el grupo de WhatsApp", "ok"); } catch (e2) { toast("No se pudo copiar", "error"); }
-    ta.remove();
+  const cv = progImagenAvance(fecha, filas);
+  const aBlob = () => new Promise((ok, mal) => cv.toBlob((b) => (b ? ok(b) : mal(new Error("sin imagen"))), "image/png"));
+  try {
+    // la promesa se pasa directa para no perder el permiso del clic
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": aBlob() })]);
+    toast("Imagen copiada: pegala en el grupo de WhatsApp (Ctrl+V)", "ok");
+  } catch (e) {
+    // si el navegador no deja copiar imágenes, se descarga el archivo
+    const blob = await aBlob();
+    const a = el("a", { href: URL.createObjectURL(blob), download: `${fmtFechaArchivo(fecha)} avance hormigon.png` });
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast("Tu navegador no permite copiar imágenes: se descargó la imagen", "ok");
   }
 }
 
