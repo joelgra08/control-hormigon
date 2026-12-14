@@ -642,17 +642,17 @@ function progAvanceResumen(filas) {
   return [...porTipo.values()].sort((a, b) => orden(a.tipo) - orden(b.tipo));
 }
 
-// Imagen del avance del día (mismo estilo del recuadro de los avisos), lista para pegar en WhatsApp.
+// Imagen del avance del día en formato "app" (tarjetas y barras), lista para pegar en WhatsApp.
+// Para la planta lo importante es la hora y el tipo de hormigón: van grandes; el elemento va chico y en gris.
 function progImagenAvance(fecha, filas) {
-  const W = 1000, ESC = 2, PAD = 10, LH = 22;
+  const W = 540, ESC = 2.5, M = 16, GAP = 10, R = 14;
   const FUENTE = "Calibri, 'Segoe UI', Arial, sans-serif";
-  const cols = [
-    { t: "Hora", w: 80 }, { t: "Hormigón", w: 210 }, { t: "Elemento", w: 350 },
-    { t: "Pedido m³", w: 120, der: true }, { t: "Llegó m³", w: 120, der: true }, { t: "Falta m³", w: 120, der: true },
-  ];
+  const VERDE = "#2f6b49", TXT = "#142d20", GRIS = "#7a8a81", ROJO = "#b3413a", FONDO = "#f3f5f4", PISTA = "#e6ebe8";
+  const n = (v) => { const x = progR2(v); return Number.isInteger(x) ? String(x) : fmtM3(x); };
+  const falta = (x) => Math.max(0, progR2(x.pedido - x.llego));
   const medir = document.createElement("canvas").getContext("2d");
-  medir.font = `18px ${FUENTE}`;
-  const partir = (txt, ancho) => {
+  const partir = (txt, ancho, fuente) => {
+    medir.font = fuente;
     const lineas = []; let actual = "";
     String(txt || "").split(/\s+/).filter(Boolean).forEach((pal) => {
       const prueba = actual ? `${actual} ${pal}` : pal;
@@ -662,85 +662,81 @@ function progImagenAvance(fecha, filas) {
     if (actual) lineas.push(actual);
     return lineas.length ? lineas : [""];
   };
-  const falta = (x) => Math.max(0, progR2(x.pedido - x.llego));
-  const datos = filas.map((r) => ({
-    r, f: falta(r),
-    cel: [[progHoraHHMM(r.hora) || "-"], partir(`${r.tipoHormigon || "A definir"}${progEsBomba(r.bombeado) ? " (bomba)" : ""}`, cols[1].w - 2 * PAD),
-      partir(r.elemento || "-", cols[2].w - 2 * PAD), [fmtM3(r.pedido)], [fmtM3(r.llego)], [fmtM3(falta(r))]],
-  }));
+  const F_ELEM = `14px ${FUENTE}`;
+  const wInt = W - 2 * M, wTarj = wInt - 2 * 14;
+  const tot = filas.reduce((a, r) => ({ p: a.p + r.pedido, l: a.l + r.llego }), { p: 0, l: 0 });
+  const horm = progAvanceResumen(filas).filter((x) => x.tipo !== PROG_MORTERO);
+  const totH = horm.length ? horm.reduce((a, x) => ({ p: a.p + x.pedido, l: a.l + x.llego }), { p: 0, l: 0 }) : tot;
   const res = progAvanceResumen(filas);
-  const horm = res.filter((x) => x.tipo !== PROG_MORTERO);
-  const resFilas = res.map((x) => ({ tipo: x.tipo, pedido: x.pedido, llego: x.llego }));
-  if (horm.length > 1) resFilas.push({ tipo: "Total del día", pedido: horm.reduce((a, x) => a + x.pedido, 0), llego: horm.reduce((a, x) => a + x.llego, 0), total: true });
 
-  const altoFila = (d) => Math.max(...d.cel.map((x) => x.length)) * LH + 16;
-  const ALTO_TIT = 50, ALTO_CAB = 40, ALTO_SUB = 44, ALTO_RES = 38;
-  const alto = ALTO_TIT + ALTO_CAB + datos.reduce((a, d) => a + altoFila(d), 0) + ALTO_SUB + ALTO_CAB + resFilas.length * ALTO_RES;
+  const tarjetas = filas.map((r) => ({ r, el: partir(r.elemento || "-", wTarj, F_ELEM) }));
+  const altoTarj = (t) => 12 + t.el.length * 18 + 6 + 30 + 10 + 8 + 8 + 18 + 12;
+  const ALTO_HD = 40, ALTO_KPI = 66, ALTO_SEC = 30, ALTO_RES = 40;
+  const alto = M + ALTO_HD + ALTO_KPI + GAP + tarjetas.reduce((a, t) => a + altoTarj(t) + 8, 0)
+    + ALTO_SEC + (14 + res.length * ALTO_RES + 4) + M;
 
   const cv = document.createElement("canvas");
-  cv.width = W * ESC; cv.height = alto * ESC;
+  cv.width = Math.round(W * ESC); cv.height = Math.round(alto * ESC);
   const g = cv.getContext("2d");
   g.scale(ESC, ESC);
-  g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, alto);
-  g.textBaseline = "middle";
-  const borde = (x, y, w, h, fondo) => {
-    if (fondo) { g.fillStyle = fondo; g.fillRect(x, y, w, h); }
-    g.strokeStyle = "#becdc4"; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
-  };
-  const xCol = (i) => cols.slice(0, i).reduce((a, c) => a + c.w, 0);
-  const cabecera = (y, titulos) => {
-    g.font = `bold 18px ${FUENTE}`; g.fillStyle = "#142d20";
-    titulos.forEach(({ i, span, t, der }) => {
-      const w = cols.slice(i, i + span).reduce((a, c) => a + c.w, 0), x = xCol(i);
-      borde(x, y, w, ALTO_CAB, "#d6ebdd");
-      g.fillStyle = "#142d20"; g.font = `bold 18px ${FUENTE}`;
-      g.textAlign = der ? "right" : "center";
-      g.fillText(t, der ? x + w - PAD : x + w / 2, y + ALTO_CAB / 2);
-    });
-  };
+  g.textBaseline = "alphabetic";
+  const rr = (x, y, w, h, r, fill) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = fill; g.fill(); };
+  const txt = (t, x, y, fuente, color, align = "left") => { g.font = fuente; g.fillStyle = color; g.textAlign = align; g.fillText(t, x, y); };
+  const barra = (x, y, w, pct, color) => { rr(x, y, w, 8, 4, PISTA); if (pct > 0) rr(x, y, Math.max(8, w * Math.min(1, pct)), 8, 4, color); };
 
-  g.fillStyle = "#2f6b49"; g.fillRect(0, 0, W, ALTO_TIT);
-  g.fillStyle = "#ffffff"; g.font = `bold 24px ${FUENTE}`;
-  g.textAlign = "left"; g.fillText("Avance de hormigón", 14, ALTO_TIT / 2);
-  g.textAlign = "right"; g.fillText(`${progDiaNombre(fecha)} ${progFechaCorta(fecha)}`, W - 14, ALTO_TIT / 2);
+  g.fillStyle = FONDO; g.fillRect(0, 0, W, alto);
+  let y = M;
+  txt("Avance de hormigón", M + 4, y + 24, `bold 20px ${FUENTE}`, TXT);
+  txt(`${progDiaNombre(fecha).charAt(0) + progDiaNombre(fecha).slice(1).toLowerCase()} ${progFechaCorta(fecha)}`, W - M - 4, y + 24, `15px ${FUENTE}`, GRIS, "right");
+  y += ALTO_HD;
+  const kw = (wInt - 2 * 8) / 3;
+  [["Pedido", totH.p, TXT], ["Llegó", totH.l, TXT], ["Falta", Math.max(0, progR2(totH.p - totH.l)), Math.max(0, progR2(totH.p - totH.l)) > 0 ? ROJO : VERDE]].forEach(([t, v, col], i) => {
+    const x = M + i * (kw + 8);
+    rr(x, y, kw, ALTO_KPI - 4, 12, "#ffffff");
+    txt(t, x + 12, y + 20, `12px ${FUENTE}`, GRIS);
+    txt(`${n(v)} m³`, x + 12, y + 46, `bold 24px ${FUENTE}`, col);
+  });
+  y += ALTO_KPI + GAP - 4;
 
-  let y = ALTO_TIT;
-  cabecera(y, cols.map((c, i) => ({ i, span: 1, t: c.t, der: c.der })));
-  y += ALTO_CAB;
-  datos.forEach((d) => {
-    const h = altoFila(d);
-    d.cel.forEach((lineas, i) => {
-      const col = cols[i], x = xCol(i);
-      borde(x, y, col.w, h, "#ffffff");
-      g.font = `${i === 5 ? "bold " : ""}18px ${FUENTE}`;
-      g.fillStyle = i === 5 ? (d.f > 0 ? "#b3413a" : "#2f6b49") : "#1c2620";
-      g.textAlign = col.der ? "right" : "left";
-      const tx = col.der ? x + col.w - PAD : x + PAD;
-      lineas.forEach((l, k) => {
-        const ty = y + 8 + LH / 2 + k * LH;
-        g.fillText(l, tx, ty);
-      });
-    });
-    y += h;
+  tarjetas.forEach((t) => {
+    const r = t.r, h = altoTarj(t), f = falta(r), pct = r.pedido > 0 ? r.llego / r.pedido : 0;
+    rr(M, y, wInt, h, 12, "#ffffff");
+    let yy = y + 12;
+    t.el.forEach((l) => { yy += 18; txt(l, M + 14, yy - 4, F_ELEM, GRIS); });
+    yy += 6;
+    // línea principal: hora + tipo de hormigón (+ bomba)
+    const horaTxt = progHoraHHMM(r.hora) || "--:--";
+    txt(horaTxt, M + 14, yy + 22, `bold 22px ${FUENTE}`, TXT);
+    let x = M + 14 + 66;
+    const tipo = r.tipoHormigon || "A definir";
+    g.font = `bold 17px ${FUENTE}`;
+    const wTipo = g.measureText(tipo).width + 22;
+    rr(x, yy + 2, wTipo, 28, 14, "#e6f1ea");
+    txt(tipo, x + 11, yy + 22, `bold 17px ${FUENTE}`, VERDE);
+    x += wTipo + 8;
+    if (progEsBomba(r.bombeado)) {
+      g.font = `bold 13px ${FUENTE}`;
+      const wb = g.measureText("Bomba").width + 18;
+      rr(x, yy + 6, wb, 22, 11, "#fff200");
+      txt("Bomba", x + 9, yy + 22, `bold 13px ${FUENTE}`, "#222");
+    }
+    yy += 30 + 10;
+    barra(M + 14, yy, wTarj, pct, VERDE);
+    yy += 8 + 8 + 14;
+    txt(`${n(r.llego)} de ${n(r.pedido)} m³`, M + 14, yy, `14px ${FUENTE}`, GRIS);
+    txt(f > 0 ? `Faltan ${n(f)} m³` : "Completo", M + 14 + wTarj, yy, `bold 14px ${FUENTE}`, f > 0 ? ROJO : VERDE, "right");
+    y += h + 8;
   });
 
-  g.fillStyle = "#142d20"; g.font = `bold 20px ${FUENTE}`; g.textAlign = "left";
-  g.fillText("Resumen por hormigón", 14, y + ALTO_SUB / 2 + 6);
-  y += ALTO_SUB;
-  cabecera(y, [{ i: 0, span: 3, t: "Hormigón" }, { i: 3, span: 1, t: "Pedido", der: true }, { i: 4, span: 1, t: "Llegó", der: true }, { i: 5, span: 1, t: "Falta", der: true }]);
-  y += ALTO_CAB;
-  resFilas.forEach((x) => {
-    const f = falta(x), fondo = x.total ? "#eef2ef" : "#ffffff";
-    borde(0, y, xCol(3), ALTO_RES, fondo);
-    g.font = `${x.total ? "bold " : ""}18px ${FUENTE}`; g.fillStyle = "#1c2620"; g.textAlign = "left";
-    g.fillText(x.tipo, PAD, y + ALTO_RES / 2);
-    [[3, `${fmtM3(progR2(x.pedido))} m³`], [4, `${fmtM3(progR2(x.llego))} m³`], [5, `${fmtM3(f)} m³`]].forEach(([i, txt]) => {
-      borde(xCol(i), y, cols[i].w, ALTO_RES, fondo);
-      g.font = `${x.total || i === 5 ? "bold " : ""}18px ${FUENTE}`;
-      g.fillStyle = i === 5 ? (f > 0 ? "#b3413a" : "#2f6b49") : "#1c2620";
-      g.textAlign = "right"; g.fillText(txt, xCol(i) + cols[i].w - PAD, y + ALTO_RES / 2);
-    });
-    y += ALTO_RES;
+  txt("RESUMEN POR HORMIGÓN", M + 4, y + 20, `12px ${FUENTE}`, GRIS);
+  y += ALTO_SEC;
+  rr(M, y, wInt, 14 + res.length * ALTO_RES + 4, 12, "#ffffff");
+  let yr = y + 14;
+  res.forEach((x) => {
+    txt(x.tipo, M + 14, yr + 14, `15px ${FUENTE}`, TXT);
+    txt(`${n(x.llego)} de ${n(x.pedido)} m³`, M + 14 + wTarj, yr + 14, `15px ${FUENTE}`, TXT, "right");
+    barra(M + 14, yr + 22, wTarj, x.pedido > 0 ? x.llego / x.pedido : 0, VERDE);
+    yr += ALTO_RES;
   });
   return cv;
 }

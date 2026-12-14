@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.21
+- La imagen del avance de hormigón tiene formato de app: totales arriba, una tarjeta por llenado con barra de avance y resumen por hormigón. La hora y el tipo de hormigón van grandes; el elemento va chico y en gris.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.20
 - Avance de hormigón: el botón "Copiar imagen" copia al portapapeles una imagen del cuadro del día (llenados con pedido, llegó y falta, más el resumen por hormigón) para pegarla en el grupo de WhatsApp. Si el navegador no permite copiar imágenes, la descarga como archivo.
 
