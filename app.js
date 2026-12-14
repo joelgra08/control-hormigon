@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "3.0.14";
+const APP_VERSION = "3.0.15";
 const URL_APP_OFICIAL = "https://joelgra08.github.io/control-hormigon/";
 
 // ---------- Bloqueo de versiones viejas ----------
@@ -549,10 +549,12 @@ function bindNavMini() {
   const b = document.getElementById("btnNavMini");
   if (!b) return;
   navAplicarMini(document.documentElement.hasAttribute("data-nav-mini"));
-  b.addEventListener("click", () => {
+  const alternar = () => {
     navAplicarMini(!document.documentElement.hasAttribute("data-nav-mini"));
     b.blur(); // que no quede abierto por el foco después de tocar
-  });
+  };
+  b.addEventListener("click", alternar);
+  b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alternar(); } });
 }
 
 function bindTabs() {
