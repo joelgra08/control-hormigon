@@ -730,10 +730,10 @@ button.tema-switch:focus-visible { outline: 2px solid #fff; outline-offset: 2px;
 
 /* ---------- Paletas de color por obra ---------- */
 :root[data-paleta="rojo"], :root[data-paleta="bordeaux"] {
-  --bg: #f6f2f1; --border: #e8dcda; --text: #261a19; --muted: #7d6a68;
-  --primary: #b00000; --primary-dark: #8a0000; --ok: #b00000;
-  --top: #2b0707; --nav: #3d0b0b; --top-line: #7a2a2a; --nav-line: #561515;
-  --top-hover: #5a1010; --top-text: #f5dcda; --nav-text: #e6bcb9; --tint: #f6d9d7; --tint2: #faeceb;
+  --bg: #f3f3f3; --border: #dddddd; --text: #1f1f1f; --muted: #6b6b6b;
+  --primary: #c40000; --primary-dark: #9e0000; --ok: #4a4a4a;
+  --top: #1f1f1f; --nav: #2a2a2a; --top-line: #555555; --nav-line: #3d3d3d;
+  --top-hover: #3a3a3a; --top-text: #eeeeee; --nav-text: #cfcfcf; --tint: #e6e6e6; --tint2: #efefef;
 }
 :root[data-paleta="gris"] {
   --bg: #f2f3f4; --border: #dcdfe2; --text: #1d2125; --muted: #6b747b;
@@ -743,9 +743,9 @@ button.tema-switch:focus-visible { outline: 2px solid #fff; outline-offset: 2px;
 }
 @media screen {
   :root[data-theme="dark"][data-paleta="rojo"], :root[data-theme="dark"][data-paleta="bordeaux"] {
-    --bg: #151010; --panel: #211717; --border: #3a2a28; --text: #efe4e3; --muted: #ab9794;
-    --primary: #c01818; --primary-dark: #a01212; --ok: #e88a8a;
-    --top: #1a0a0a; --nav: #260e0e; --tint: #3d1c1b; --tint2: #271a19;
+    --bg: #141414; --panel: #1e1e1e; --border: #333333; --text: #e8e8e8; --muted: #9a9a9a;
+    --primary: #d21f1f; --primary-dark: #b01818; --ok: #b0b0b0;
+    --top: #0e0e0e; --nav: #181818; --tint: #2c2c2c; --tint2: #232323;
   }
   :root[data-theme="dark"][data-paleta="gris"] {
     --bg: #131516; --panel: #1d2022; --border: #31363a; --text: #e6e9eb; --muted: #9aa3a9;

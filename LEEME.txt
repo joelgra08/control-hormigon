@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.16
+- La paleta "Rojo oscuro" ahora es en escala de grises, con el rojo del logo solo en los elementos de contraste (botones, ítem activo del menú, línea de la barra y logo).
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.15
 - El botón para minimizar el menú ahora está dentro de la barra lateral, arriba de todo.
 
