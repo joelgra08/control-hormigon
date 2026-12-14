@@ -362,12 +362,17 @@
       </form>
     </div>
 
-    <div class="panel solo-admin" id="progAvancePanel">
-      <div class="row between" style="align-items:center;gap:10px;flex-wrap:wrap">
+    <div class="panel" id="progAvancePanel">
+      <div class="row between" style="align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
         <h2 style="margin:0">Avance de hormigón</h2>
-        <button type="button" id="btnProgMes" class="ghost">Este mes</button>
+        <div class="plan-nav-dia" style="align-items:center">
+          <button type="button" id="btnAvAnt" title="Día anterior" aria-label="Día anterior">‹</button>
+          <input type="date" id="progAvanceFecha" aria-label="Día" />
+          <button type="button" id="btnAvSig" title="Día siguiente" aria-label="Día siguiente">›</button>
+        </div>
+        <button type="button" id="btnAvCopiar" class="ghost" title="Copia un texto con lo pedido, lo que llegó y lo que falta">Copiar para WhatsApp</button>
       </div>
-      <p class="hint" id="progAvanceHint" style="margin:8px 0 10px"></p>
+      <p class="hint" style="margin:0 0 10px">Los llenados del día salen de la Programación. Podés corregir los m³ pedidos y anotar cuánto llegó (total acumulado): no cambia la Programación. ↺ vuelve a los datos de la Programación.</p>
       <div id="progAvanceTabla"></div>
     </div>
 

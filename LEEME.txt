@@ -2,6 +2,11 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.17
+- Programación: el cuadro "Avance de hormigón" ahora es por día. Elegís el día con las flechas y trae los llenados de la Programación. Se pueden corregir los m³ pedidos y anotar cuánto llegó (total acumulado); la columna Falta se calcula sola y abajo hay un resumen por tipo de hormigón. Nada de esto modifica la Programación. El botón "Copiar para WhatsApp" arma el texto para el grupo de la planta.
+- Se quitó el tilde "Llegó" de la lista de la Programación.
+- Base de datos: nueva tabla avance_hormigon (la crea el script de Supabase).
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.16
 - La paleta "Rojo oscuro" ahora es en escala de grises, con el rojo del logo solo en los elementos de contraste (botones, ítem activo del menú, línea de la barra y logo).
 

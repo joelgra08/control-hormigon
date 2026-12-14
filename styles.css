@@ -867,3 +867,12 @@ table.prog-avance .barra { width: 22%; min-width: 80px; }
 .prog-dia th.c-llego { width: 54px; }
 .prog-dia th.c-acc { width: 140px; }
 .prog-dia thead th { white-space: normal; }
+
+/* Avance de hormigón por día */
+.av-inp { width: 84px; text-align: right; padding: 4px 8px; }
+.av-inp.av-llego { border-color: var(--primary); }
+.av-sub { font-size: 12px; color: var(--muted); margin: 16px 0 6px; }
+table.prog-avance td.ok { color: var(--primary); font-weight: 600; }
+.av-restaurar { padding: 2px 7px; margin-left: 6px; }
+table.prog-avance td.barra { white-space: nowrap; }
+table.prog-avance td.barra .prog-barra { display: inline-block; width: 70%; vertical-align: middle; }
