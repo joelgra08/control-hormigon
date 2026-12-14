@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.22
+- "Avance de hormigón" pasó a llamarse "Avance de suministro" (cuadro y imagen). La imagen es más compacta y simple: totales en una sola franja, tarjetas más bajas y un resumen por tipo de hormigón sin barras.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.21
 - La imagen del avance de hormigón tiene formato de app: totales arriba, una tarjeta por llenado con barra de avance y resumen por hormigón. La hora y el tipo de hormigón van grandes; el elemento va chico y en gris.
 
