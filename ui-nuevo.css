@@ -269,3 +269,29 @@ select.plan-inline { min-width: 74px; }
 .lab-pdf-nombre { flex: 1 1 220px; }
 html[data-tema="oscuro"] .res-lab.res-ok, .oscuro .res-lab.res-ok { background: #16301f; color: #8fd6a5; border-color: #24533a; }
 html[data-tema="oscuro"] .res-lab.res-bajo, .oscuro .res-lab.res-bajo { background: #3a1818; color: #ff9d9d; border-color: #6b2a2a; }
+
+/* ---- Probetas: panel de resistencias ---- */
+.res-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+.res-kpi { background: var(--bg-soft, rgba(128,128,128,.09)); border-radius: 8px; padding: 10px 12px; }
+.res-kpi b { display: block; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.res-kpi span { font-size: 12px; color: var(--muted); }
+.res-tabla td, .res-tabla th { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.res-tabla td:nth-child(2) { white-space: normal; min-width: 150px; }
+.res-muted { color: var(--muted); font-size: 12px; }
+.res-barra { position: relative; height: 7px; width: 90px; border-radius: 4px; background: rgba(128,128,128,.18); }
+.res-barra i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+.res-barra u { position: absolute; top: -3px; bottom: -3px; width: 1.5px; background: var(--muted); }
+.res-pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.res-pill.res-ok { background: #e6f4ea; color: #1e6b35; }
+.res-pill.res-no { background: #fde8e8; color: #a31515; }
+.res-pill.res-wa { background: #fff3d6; color: #7a4d00; }
+.res-pill.res-pe { background: rgba(128,128,128,.15); color: var(--muted); }
+html[data-theme="dark"] .res-pill.res-ok { background: #16301f; color: #8fd6a5; }
+html[data-theme="dark"] .res-pill.res-no { background: #3a1818; color: #ff9d9d; }
+html[data-theme="dark"] .res-pill.res-wa { background: #3a2e10; color: #f5c46a; }
+.res-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 16px; }
+.res-chart-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.res-chart-card h3 { font-size: 14px; margin: 0 0 4px; text-transform: none; letter-spacing: 0; color: var(--text); }
+.res-chart-box { position: relative; width: 100%; height: 210px; }
+.res-leyenda { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+.res-leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }

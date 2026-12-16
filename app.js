@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "3.0.23";
+const APP_VERSION = "3.0.24";
 const URL_APP_OFICIAL = "https://joelgra08.github.io/control-hormigon/";
 
 // ---------- Bloqueo de versiones viejas ----------
@@ -2866,34 +2866,7 @@ function remitosConProbetas() {
 
 function renderProbetas() {
   if (typeof labAsegurar === "function") labAsegurar();
-  const rows = remitosConProbetas();
-  const tbody = $("#tablaProbetas tbody");
-  tbody.innerHTML = "";
-  if (rows.length === 0) {
-    $("#probetasEmpty").style.display = "block";
-    $("#tablaProbetasWrap").style.display = "none";
-    return;
-  }
-  $("#probetasEmpty").style.display = "none";
-  $("#tablaProbetasWrap").style.display = "block";
-
-  rows.forEach((r) => {
-    const horm = byId(state.catalogo.hormigones, r.hormigonId);
-    const elementos = state.lineas.filter((l) => l.remitoId === r.id)
-      .map((l) => byId(state.catalogo.elementos, l.elementoId))
-      .filter(Boolean).map((e) => e.nombre);
-    const tr = el("tr");
-    tr.appendChild(el("td", {}, fmtFechaCorta(r.fecha)));
-    tr.appendChild(el("td", {}, r.remitoNro || "-"));
-    tr.appendChild(el("td", {}, horm ? `${horm.codigo} (${horm.resistencia})` : "-"));
-    tr.appendChild(el("td", {}, [...new Set(elementos)].join(", ") || "-"));
-    [1, 2, 3].forEach((n) => {
-      const num = fmtProbeta(r, n);
-      const chips = num !== null && typeof labChips === "function" ? labChips(r["probeta" + n], horm) : null;
-      tr.appendChild(el("td", {}, [el("div", {}, num ?? "-"), chips]));
-    });
-    tbody.appendChild(tr);
-  });
+  if (typeof labRenderResistencias === "function") labRenderResistencias();
 }
 
 function exportarProbetasExcel() {

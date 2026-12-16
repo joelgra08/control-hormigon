@@ -351,8 +351,13 @@
           </div>
         </div>
         <label class="row" style="gap:6px;font-size:12.5px;color:var(--muted);margin-top:10px">
-          <input type="checkbox" name="prog_sinLlenados" style="width:auto" /> Día sin llenados (lluvia, paro, etc.)
+          <input type="checkbox" name="prog_sinLlenados" style="width:auto" /> Día o período sin llenados (lluvia, paro, licencia, etc.)
         </label>
+        <div class="field" id="progHastaWrap" style="display:none;max-width:220px;margin-top:8px">
+          <label>Hasta (opcional, para un período)</label>
+          <input type="date" name="prog_hasta" />
+          <span class="hint">Se marca cada día desde la fecha de arriba hasta esta, ambos incluidos.</span>
+        </div>
         <div class="actions">
           <button type="submit" id="btnProgGuardar" class="primary">+ Agregar</button>
           <button type="button" id="btnProgCancelar" style="display:none">Cancelar</button>
@@ -565,24 +570,40 @@
   <section id="view-probetas" class="view">
     <div class="panel">
       <div class="row between">
-        <h2>Reporte de probetas</h2>
+        <h2>Reporte para el laboratorio</h2>
         <button id="btnExportarProbetas" class="primary">⬇ Exportar a Excel</button>
       </div>
-      <p class="hint">Un renglón por remito (no por elemento), con sus 3 probetas correlativas y los resultados de los ensayos del laboratorio.</p>
-      <div id="labPanel"></div>
-      <div class="row" style="margin-bottom:14px">
+      <p class="hint">Un renglón por remito, con sus 3 probetas correlativas. Es el listado que se le manda a Iglesias para romper probetas.</p>
+      <div class="row" style="margin-bottom:10px">
         <div class="field"><label>Desde</label><input type="date" id="probetasDesde" /></div>
         <div class="field"><label>Hasta</label><input type="date" id="probetasHasta" /></div>
         <div class="field" style="justify-content:flex-end"><button id="btnBuscarProbetas" class="primary">Buscar</button></div>
       </div>
-      <div id="probetasEmpty" class="empty-state">No hay remitos con probetas cargadas en ese rango.</div>
-      <div id="tablaProbetasWrap" class="table-scroll cards-movil">
-        <table id="tablaProbetas">
-          <thead>
-            <tr><th>Fecha</th><th>N° Remito</th><th>Tipo de hormigón</th><th>Elemento(s)</th><th>Probeta 1</th><th>Probeta 2</th><th>Probeta 3</th></tr>
-          </thead>
+      <div id="labPanel"></div>
+    </div>
+
+    <div class="panel" id="resPanel">
+      <div class="row between" style="flex-wrap:wrap;gap:8px">
+        <div><h2 style="margin:0">Resistencias</h2><p class="hint" style="margin:2px 0 0">Resultados de los ensayos por llenado, contra la resistencia pedida del hormigón. El rango de fechas es el de arriba.</p></div>
+        <div class="row" style="gap:10px;align-items:center">
+          <select id="resFiltroHorm"></select>
+          <label class="row" style="gap:6px;font-size:12.5px;margin:0"><input type="checkbox" id="resSoloProblemas" style="width:auto" /> Solo bajos y alertas</label>
+        </div>
+      </div>
+      <div class="res-kpis" id="resKpis"></div>
+      <div id="resVacio" class="empty-state" style="display:none">No hay resultados del laboratorio para ese rango. Subí los PDF de Iglesias arriba.</div>
+      <div class="table-scroll">
+        <table id="resTabla" class="res-tabla">
+          <thead><tr><th>Moldeo</th><th>Elemento(s)</th><th>H°</th><th>7 d</th><th>28 d</th><th>Resistencia</th><th>Estado</th></tr></thead>
           <tbody></tbody>
         </table>
+      </div>
+      <button id="resMas" class="ghost" style="display:none;margin-top:8px"></button>
+      <div class="res-charts">
+        <div class="res-chart-card"><h3 id="resChart1Titulo">Evolución 7 a 28 días</h3><div id="resChart1Leyenda" class="res-leyenda"></div>
+          <div class="res-chart-box"><canvas id="resChart1" role="img" aria-label="Evolución de la resistencia"></canvas></div></div>
+        <div class="res-chart-card"><h3>Promedio a 28 d por hormigón</h3><p class="hint" style="margin:0 0 6px">Contra lo pedido (punto gris) · % que cumple</p>
+          <div class="res-chart-box"><canvas id="resChart2" role="img" aria-label="Promedio por hormigón"></canvas></div></div>
       </div>
     </div>
   </section>

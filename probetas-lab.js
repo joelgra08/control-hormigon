@@ -234,3 +234,171 @@ function labRenderPanel() {
   det.appendChild(caja);
   cont.appendChild(det);
 }
+
+// =========================================================
+//  PROBETAS · panel de resistencias (tabla, indicadores y gráficos)
+// =========================================================
+const RES_UI = { filtroHorm: "", soloProblemas: false, limite: 40, charts: {} };
+const RES_RATIO_DEF = 0.79; // relación 7d/28d de referencia si todavía no hay datos
+
+function resPromedio(arr) { return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null; }
+
+// Una fila por remito: resultado a ~7 días y a 28 días, objetivo y estado
+function resConstruirFilas(remitos) {
+  return remitos.map((r) => {
+    const horm = byId(state.catalogo.hormigones, r.hormigonId);
+    const esp = labResistenciaEsp(horm);
+    const nros = [r.probeta1, r.probeta2, r.probeta3].filter((n) => n !== null && n !== undefined && n !== "").map(Number);
+    const res = nros.flatMap((n) => LAB.res.get(n) || []);
+    const temprano = res.filter((x) => x.edad <= 10 && x.mpa != null).map((x) => Number(x.mpa));
+    const tardio = res.filter((x) => x.edad >= 28 && x.edad <= 31 && x.mpa != null).map((x) => Number(x.mpa));
+    const pend28 = res.filter((x) => x.edad >= 28 && x.edad <= 31 && x.mpa == null).map((x) => x.fecha_rotura).sort()[0] || null;
+    const elementos = [...new Set(state.lineas.filter((l) => l.remitoId === r.id)
+      .map((l) => byId(state.catalogo.elementos, l.elementoId)).filter(Boolean).map((e) => e.nombre))];
+    return { r, fecha: r.fecha, horm, hCodigo: horm ? horm.codigo : "-", esp, nros, elementos,
+      r7: resPromedio(temprano), r28: resPromedio(tardio), pend28, tieneLab: res.length > 0 };
+  }).filter((f) => f.tieneLab);
+}
+
+function resEstado(f, ratio) {
+  if (f.r28 != null) {
+    if (f.esp == null) return { clave: "ok", texto: "Ensayado", est: f.r28 };
+    return f.r28 >= f.esp ? { clave: "ok", texto: "Cumple", est: f.r28 } : { clave: "no", texto: `Bajo ${f.esp}`, est: f.r28 };
+  }
+  if (f.r7 != null) {
+    const est = f.r7 / ratio;
+    if (f.esp != null && est < f.esp) return { clave: "wa", texto: `Alerta: estimo ${labFmt(est)}`, est };
+    return { clave: "pe", texto: f.pend28 ? `Rompe ${labFechaCorta(f.pend28)}` : "Pendiente", est };
+  }
+  return { clave: "pe", texto: f.pend28 ? `Rompe ${labFechaCorta(f.pend28)}` : "Pendiente", est: null };
+}
+
+function resColorBarra(clave) { return { ok: "#0aac23", no: "#ec4647", wa: "#f2a600", pe: "#9c9c9c" }[clave]; }
+
+function resKpi(valor, texto, extra) {
+  return el("div", { class: "res-kpi" }, [el("b", extra ? { style: extra } : {}, valor), el("span", {}, texto)]);
+}
+
+function resColoresChart() {
+  const cs = getComputedStyle(document.documentElement);
+  const oscuro = document.documentElement.getAttribute("data-theme") === "dark";
+  return { texto: cs.getPropertyValue("--muted").trim() || "#666", grilla: oscuro ? "#303030" : "#e7e7e7" };
+}
+
+async function resDibujarCharts(filas, ratio) {
+  const c1 = $("#resChart1"), c2 = $("#resChart2");
+  if (!c1 || !c2) return;
+  const token = (RES_UI.tok = (RES_UI.tok || 0) + 1);
+  if (!window.Chart) {
+    try {
+      RES_UI.cargaChart = RES_UI.cargaChart || labCargarScript("vendor/chartjs/chart.umd.js");
+      await RES_UI.cargaChart;
+    } catch (e) { RES_UI.cargaChart = null; return; }
+  }
+  if (token !== RES_UI.tok) return; // llegó un dibujo más nuevo mientras cargaba la librería
+  const col = resColoresChart();
+  [c1, c2].forEach((c) => { const prev = window.Chart.getChart(c); if (prev) prev.destroy(); });
+  const base = (min, max) => ({
+    responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } },
+    scales: { x: { ticks: { color: col.texto }, grid: { display: false } }, y: { ticks: { color: col.texto }, grid: { color: col.grilla }, min, max } },
+  });
+  // ---- Gráfico 1: evolución 7 -> 28 días de los últimos llenados del hormigón elegido
+  const conAmbos = filas.filter((f) => f.r7 != null && f.r28 != null && f.esp != null);
+  const hElegido = RES_UI.filtroHorm || (conAmbos[0] ? conAmbos[0].hCodigo : "");
+  const sel = conAmbos.filter((f) => f.hCodigo === hElegido).slice(0, 4);
+  $("#resChart1Titulo").textContent = `Evolución 7 a 28 días${hElegido ? " · " + hElegido : ""}`;
+  const paleta = [["#257de0", []], ["#f47230", [2, 3]], ["#00b894", [12, 3]], ["#6a4ce2", [8, 3, 2, 3]]];
+  const espG = sel[0] ? sel[0].esp : null;
+  const ds = sel.map((f, i) => ({
+    label: `${f.elementos[0] || "Llenado"} ${labFechaCorta(f.fecha)}`, data: [f.r7, f.r28],
+    borderColor: paleta[i][0], backgroundColor: paleta[i][0], borderDash: paleta[i][1], borderWidth: 2, pointRadius: 4, tension: 0,
+  }));
+  if (espG != null) ds.push({ label: "Pedido", data: [espG, espG], borderColor: col.texto, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0 });
+  const todos = sel.flatMap((f) => [f.r7, f.r28]).concat(espG != null ? [espG] : []);
+  const mn = todos.length ? Math.floor(Math.min(...todos) / 5) * 5 - 5 : 0, mx = todos.length ? Math.ceil(Math.max(...todos) / 5) * 5 + 5 : 60;
+  RES_UI.charts.c1 = new Chart(c1, { type: "line", data: { labels: ["7 d", "28 d"], datasets: ds }, options: base(mn, mx) });
+  $("#resChart1Leyenda").innerHTML = "";
+  sel.forEach((f, i) => $("#resChart1Leyenda").appendChild(el("span", {}, [
+    el("i", { style: `background:${paleta[i][0]}` }), `${f.elementos.slice(0, 2).join(", ") || "Llenado"} ${labFechaCorta(f.fecha)}`])));
+  // ---- Gráfico 2: promedio a 28 d por hormigón contra lo pedido
+  const porH = new Map();
+  filas.filter((f) => f.r28 != null && f.esp != null).forEach((f) => {
+    const g = porH.get(f.hCodigo) || { esp: f.esp, v: [], ok: 0 };
+    g.v.push(f.r28); if (f.r28 >= f.esp) g.ok++; porH.set(f.hCodigo, g);
+  });
+  const claves = [...porH.keys()].sort();
+  const o2 = base(0, 60);
+  RES_UI.charts.c2 = new Chart(c2, { data: {
+    labels: claves.map((k) => `${k} · ${Math.round(100 * porH.get(k).ok / porH.get(k).v.length)}%`),
+    datasets: [
+      { type: "bar", label: "Promedio 28 d", data: claves.map((k) => +resPromedio(porH.get(k).v).toFixed(1)), backgroundColor: "#257de0", borderRadius: 4, maxBarThickness: 24 },
+      { type: "line", label: "Pedido", data: claves.map((k) => porH.get(k).esp), showLine: false, pointRadius: 5, pointBackgroundColor: col.texto, borderColor: col.texto },
+    ] }, options: o2 });
+  c1.setAttribute("aria-label", `Resistencia a 7 y 28 días de los últimos llenados ${hElegido}`);
+  c2.setAttribute("aria-label", "Promedio de resistencia a 28 días por tipo de hormigón contra la resistencia pedida");
+}
+
+function labRenderResistencias() {
+  const cont = $("#resPanel");
+  if (!cont) return;
+  const todas = resConstruirFilas(state.remitos.filter((r) => r.probeta1 || r.probeta2 || r.probeta3));
+  // relación 7d/28d con todos los llenados que tienen ambos resultados
+  const pares = todas.filter((f) => f.r7 != null && f.r28 != null).map((f) => f.r7 / f.r28);
+  const ratio = pares.length >= 5 ? resPromedio(pares) : RES_RATIO_DEF;
+  const desde = state.probetasFiltro.desde, hasta = state.probetasFiltro.hasta;
+  let filas = todas.filter((f) => (!desde || f.fecha >= desde) && (!hasta || f.fecha <= hasta))
+    .sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0));
+  // selector de hormigón
+  const codigos = [...new Set(todas.map((f) => f.hCodigo))].sort();
+  const selH = $("#resFiltroHorm");
+  if (selH && selH.options.length !== codigos.length + 1) {
+    selH.innerHTML = "";
+    selH.appendChild(el("option", { value: "" }, "Todos los hormigones"));
+    codigos.forEach((c) => selH.appendChild(el("option", { value: c }, c)));
+  }
+  if (selH) selH.value = RES_UI.filtroHorm;
+  if (RES_UI.filtroHorm) filas = filas.filter((f) => f.hCodigo === RES_UI.filtroHorm);
+  const estados = filas.map((f) => resEstado(f, ratio));
+  const con28 = filas.filter((f) => f.r28 != null);
+  const cumplen = filas.filter((f, i) => f.r28 != null && estados[i].clave === "ok").length;
+  const alertas = estados.filter((e) => e.clave === "wa").length;
+  const kp = $("#resKpis"); kp.innerHTML = "";
+  kp.appendChild(resKpi(con28.length ? labFmt(resPromedio(con28.map((f) => f.r28))) + " MPa" : "-", "Promedio a 28 días"));
+  kp.appendChild(resKpi(con28.length ? Math.round(100 * cumplen / con28.length) + " %" : "-", `Llenados que cumplen (${con28.length})`));
+  kp.appendChild(resKpi(labFmt(ratio), pares.length >= 5 ? "Relación 7 d / 28 d" : "Relación 7 d / 28 d (referencia)"));
+  kp.appendChild(resKpi(String(alertas), "Alertas a 7 días", alertas ? "color:#b7791f" : ""));
+  const lista = RES_UI.soloProblemas ? filas.map((f, i) => [f, estados[i]]).filter(([, e]) => e.clave === "no" || e.clave === "wa")
+    : filas.map((f, i) => [f, estados[i]]);
+  const tbody = $("#resTabla tbody"); tbody.innerHTML = "";
+  $("#resVacio").style.display = lista.length ? "none" : "block";
+  lista.slice(0, RES_UI.limite).forEach(([f, e]) => {
+    const tr = el("tr");
+    tr.appendChild(el("td", { title: `Remito ${f.r.remitoNro || "-"}` }, labFechaCorta(f.fecha)));
+    tr.appendChild(el("td", { title: `Probetas ${f.nros.join(" · ")}` }, f.elementos.join(", ") || "-"));
+    tr.appendChild(el("td", {}, f.hCodigo));
+    tr.appendChild(el("td", {}, f.r7 != null ? labFmt(f.r7) : "-"));
+    tr.appendChild(el("td", f.r28 == null ? { class: "res-muted" } : {}, f.r28 != null ? el("b", {}, labFmt(f.r28)) : (f.pend28 ? "rompe " + labFechaCorta(f.pend28) : "-")));
+    const valor = f.r28 != null ? f.r28 : e.est;
+    const barra = el("div", { class: "res-barra" });
+    if (valor != null && f.esp != null) {
+      barra.appendChild(el("i", { style: `width:${Math.max(4, Math.min(100, valor / (f.esp * 1.25) * 100))}%;background:${resColorBarra(e.clave)}` }));
+      barra.appendChild(el("u", { style: "left:80%", title: `Pedido ${f.esp}` }));
+    }
+    tr.appendChild(el("td", {}, barra));
+    tr.appendChild(el("td", {}, el("span", { class: "res-pill res-" + e.clave }, e.texto)));
+    tbody.appendChild(tr);
+  });
+  const mas = $("#resMas");
+  mas.style.display = lista.length > RES_UI.limite ? "" : "none";
+  mas.textContent = `Ver más (${lista.length - RES_UI.limite} restantes)`;
+  resDibujarCharts(filas, ratio);
+}
+
+(function () {
+  const sel = document.getElementById("resFiltroHorm");
+  if (sel) sel.addEventListener("change", () => { RES_UI.filtroHorm = sel.value; RES_UI.limite = 40; labRenderResistencias(); });
+  const chk = document.getElementById("resSoloProblemas");
+  if (chk) chk.addEventListener("change", () => { RES_UI.soloProblemas = chk.checked; RES_UI.limite = 40; labRenderResistencias(); });
+  const mas = document.getElementById("resMas");
+  if (mas) mas.addEventListener("click", () => { RES_UI.limite += 40; labRenderResistencias(); });
+})();

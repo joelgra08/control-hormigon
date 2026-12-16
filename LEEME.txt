@@ -2,6 +2,10 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.24
+- Probetas: la pestaña tiene dos cuadros. Arriba, "Reporte para el laboratorio" (fechas, Excel y los PDF de Iglesias). Abajo, "Resistencias": indicadores (promedio a 28 días, % que cumple, relación 7d/28d, alertas), tabla por llenado con barra contra la resistencia pedida y estado (Cumple / Bajo / Alerta / Rompe dd/mm), y dos gráficos (evolución 7 a 28 días y promedio por hormigón). La alerta a 7 días estima la resistencia a 28 con la relación 7d/28d de la obra.
+- Programación: se puede marcar un período sin llenados (licencia, paro, etc.). Tildá "Día o período sin llenados", poné la fecha de inicio y "Hasta"; se crea un día sin llenados por cada fecha del período (salteando los días que ya tienen llenados) y cada día se puede editar o borrar por separado.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.23
 - Probetas: junto a cada número de probeta aparece el resultado del ensayo del laboratorio (edad en días y MPa; a 28 días en verde si cumple la resistencia del hormigón y en rojo si no; "rompe dd/mm" si todavía no se rompió). Pasando el cursor se ve la carga en kN, la fecha de rotura y el tipo de rotura.
 - Probetas: panel "Informes del laboratorio" con los PDF de Iglesias para abrirlos. Admin y asistente pueden subir PDF nuevos: se guardan y se leen los resultados solos (si el PDF es un escaneo se guarda igual, pero no se leen los números).

@@ -183,6 +183,51 @@ function progOnSinLlenadosChange() {
   if (wrap) wrap.style.display = sin ? "none" : "";
   f.prog_notas.placeholder = sin ? PROG_MOTIVO_DEFAULT : "Ej: Llaneado";
   $("#prog_notasLabel").textContent = sin ? "Motivo" : "Notas (una sola por llenado)";
+  const hw = $("#progHastaWrap");
+  if (hw) {
+    const mostrar = sin && !state.prog.editingId;
+    hw.style.display = mostrar ? "" : "none";
+    if (!mostrar && f.prog_hasta) f.prog_hasta.value = "";
+  }
+}
+
+// Fechas (YYYY-MM-DD) desde..hasta, ambas incluidas
+function progRangoFechas(desde, hasta) {
+  const out = [];
+  const d = new Date(desde + "T12:00:00");
+  const fin = new Date(hasta + "T12:00:00");
+  while (d <= fin && out.length < 400) {
+    out.push(d.toISOString().slice(0, 10));
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+
+// Marca un período entero como "sin llenados": una fila por día (así cada día
+// se puede editar o borrar solo, y el resto de la app lo trata como siempre).
+async function progGuardarPeriodoSin(f, desde, hasta) {
+  if (hasta < desde) return toast("La fecha \"Hasta\" es anterior a la de inicio", "error");
+  const dias = progRangoFechas(desde, hasta);
+  if (dias.length > 120) return toast("El período es demasiado largo (máximo 120 días)", "error");
+  const motivo = f.prog_notas.value.trim() || "Licencia";
+  const zona = state.prog.zona;
+  const delZona = state.programacion.filter((r) => r.obraId === state.obraId && r.zona === zona);
+  const conLlenados = new Set(delZona.filter((r) => !r.sinLlenados).map((r) => r.fecha));
+  const yaMarcados = new Set(delZona.filter((r) => r.sinLlenados).map((r) => r.fecha));
+  const aMarcar = dias.filter((d) => !conLlenados.has(d) && !yaMarcados.has(d));
+  const conflicto = dias.filter((d) => conLlenados.has(d));
+  if (!aMarcar.length) return toast(conflicto.length ? "Todos esos días ya tienen llenados programados" : "Esos días ya estaban marcados", "error");
+  let msg = `¿Marcar ${aMarcar.length} día${aMarcar.length > 1 ? "s" : ""} sin llenados (${progFechaCorta(desde)} al ${progFechaCorta(hasta)}) con el motivo "${motivo}"?`;
+  if (conflicto.length) msg += `\n\nSe saltean ${conflicto.length} día${conflicto.length > 1 ? "s" : ""} que ya tienen llenados programados.`;
+  if (!confirm(msg)) return;
+  for (const fecha of aMarcar) {
+    const fila = { id: uid("prog"), obraId: state.obraId, zona, fecha, hora: null, bombeado: null, tipoHormigon: null, elemento: null, m3: null, lineas: null, notas: motivo, sinLlenados: true };
+    try { await DB.put("programacion", fila); } catch (err) { renderProgramacion(); return; }
+    state.programacion.push(fila);
+  }
+  progResetForm(true);
+  renderProgramacion();
+  toast(`${aMarcar.length} día${aMarcar.length > 1 ? "s" : ""} marcado${aMarcar.length > 1 ? "s" : ""} sin llenados`, "ok");
 }
 
 // Limpia el formulario sin tocar la casilla "Aviso a Cielo Azul" (es una
@@ -301,6 +346,9 @@ async function progOnSubmit(e) {
   const sin = f.prog_sinLlenados.checked;
   const fecha = f.prog_fecha.value;
   if (!fecha) return toast("Falta la fecha", "error");
+  if (sin && !state.prog.editingId && f.prog_hasta && f.prog_hasta.value && f.prog_hasta.value !== fecha) {
+    return progGuardarPeriodoSin(f, fecha, f.prog_hasta.value);
+  }
   let elemento = null, m3 = null, lineas = null;
   if (!sin) {
     if (!f.prog_hormigon.value) { f.prog_hormigon.focus(); return toast("Falta el tipo de hormigón", "error"); }
