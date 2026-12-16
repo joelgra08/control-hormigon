@@ -607,7 +607,11 @@
           <tbody></tbody>
         </table>
       </div>
-      <button id="resMas" class="ghost" style="display:none;margin-top:8px"></button>
+      <div id="resNav" class="res-nav" style="display:none">
+        <button id="resPrev" class="ghost" type="button" aria-label="Mes anterior">&#8592;</button>
+        <span id="resMesTxt"></span>
+        <button id="resNext" class="ghost" type="button" aria-label="Mes siguiente">&#8594;</button>
+      </div>
       <div class="res-charts">
         <div class="res-chart-card"><h3 id="resChart1Titulo">Evolución 7 a 28 días</h3><div id="resChart1Leyenda" class="res-leyenda"></div>
           <div class="res-chart-box"><canvas id="resChart1" role="img" aria-label="Evolución de la resistencia"></canvas></div></div>

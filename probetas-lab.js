@@ -358,6 +358,11 @@ function labRenderResistencias() {
   }
   if (selH) selH.value = RES_UI.filtroHorm;
   if (RES_UI.filtroHorm) filas = filas.filter((f) => f.hCodigo === RES_UI.filtroHorm);
+  // una hoja por mes: el del remito (cuando se armó la probeta)
+  const meses = [...new Set(filas.map((f) => String(f.fecha).slice(0, 7)))].sort();
+  if (!meses.includes(RES_UI.mes)) RES_UI.mes = meses.length ? meses[meses.length - 1] : "";
+  const idx = meses.indexOf(RES_UI.mes);
+  filas = filas.filter((f) => String(f.fecha).slice(0, 7) === RES_UI.mes);
   const estados = filas.map((f) => resEstado(f, ratio));
   const con28 = filas.filter((f) => f.r28 != null);
   const cumplen = filas.filter((f, i) => f.r28 != null && estados[i].clave === "ok").length;
@@ -371,7 +376,7 @@ function labRenderResistencias() {
     : filas.map((f, i) => [f, estados[i]]);
   const tbody = $("#resTabla tbody"); tbody.innerHTML = "";
   $("#resVacio").style.display = lista.length ? "none" : "block";
-  lista.slice(0, RES_UI.limite).forEach(([f, e]) => {
+  lista.forEach(([f, e]) => {
     const tr = el("tr");
     tr.appendChild(el("td", { title: `Remito ${f.r.remitoNro || "-"}` }, labFechaCorta(f.fecha)));
     tr.appendChild(el("td", { title: `Probetas ${f.nros.join(" · ")}` }, f.elementos.join(", ") || "-"));
@@ -388,17 +393,27 @@ function labRenderResistencias() {
     tr.appendChild(el("td", {}, el("span", { class: "res-pill res-" + e.clave }, e.texto)));
     tbody.appendChild(tr);
   });
-  const mas = $("#resMas");
-  mas.style.display = lista.length > RES_UI.limite ? "" : "none";
-  mas.textContent = `Ver más (${lista.length - RES_UI.limite} restantes)`;
+  const MN = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","setiembre","octubre","noviembre","diciembre"];
+  const nav = $("#resNav");
+  nav.style.display = meses.length ? "flex" : "none";
+  if (meses.length) {
+    const [y, m] = RES_UI.mes.split("-");
+    $("#resMesTxt").textContent = `${MN[+m - 1][0].toUpperCase()}${MN[+m - 1].slice(1)} ${y} · ${filas.length} llenados`;
+    $("#resPrev").disabled = idx <= 0;
+    $("#resNext").disabled = idx >= meses.length - 1;
+    $("#resPrev").dataset.mes = idx > 0 ? meses[idx - 1] : "";
+    $("#resNext").dataset.mes = idx < meses.length - 1 ? meses[idx + 1] : "";
+  }
   resDibujarCharts(filas, ratio);
 }
 
 (function () {
   const sel = document.getElementById("resFiltroHorm");
-  if (sel) sel.addEventListener("change", () => { RES_UI.filtroHorm = sel.value; RES_UI.limite = 40; labRenderResistencias(); });
+  if (sel) sel.addEventListener("change", () => { RES_UI.filtroHorm = sel.value; labRenderResistencias(); });
   const chk = document.getElementById("resSoloProblemas");
-  if (chk) chk.addEventListener("change", () => { RES_UI.soloProblemas = chk.checked; RES_UI.limite = 40; labRenderResistencias(); });
-  const mas = document.getElementById("resMas");
-  if (mas) mas.addEventListener("click", () => { RES_UI.limite += 40; labRenderResistencias(); });
+  if (chk) chk.addEventListener("change", () => { RES_UI.soloProblemas = chk.checked; labRenderResistencias(); });
+  ["resPrev", "resNext"].forEach((id) => {
+    const b = document.getElementById(id);
+    if (b) b.addEventListener("click", () => { if (b.dataset.mes) { RES_UI.mes = b.dataset.mes; labRenderResistencias(); } });
+  });
 })();
