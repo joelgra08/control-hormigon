@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.27
+- Programación: los días seguidos "sin llenados" con el mismo motivo (licencia, paro, etc.) se muestran en un solo recuadro "Del X al Y". Se puede cambiar el motivo o borrar el período entero.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.26
 - Resistencias: se quitó "Ver más". Ahora hay una hoja por mes (el del remito, o sea cuando se armó la probeta) y se cambia de mes con las flechas de abajo. Los KPIs y los gráficos son del mes que se ve.
 

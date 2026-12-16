@@ -300,3 +300,9 @@ html[data-theme="dark"] .res-pill.res-wa { background: #3a2e10; color: #f5c46a; 
 .res-nav button{min-width:56px;font-size:18px;padding:6px 14px}
 .res-nav button:disabled{opacity:.35;cursor:default}
 .res-nav span{font-weight:600;min-width:200px;text-align:center}
+
+.prog-periodo-fila{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;text-align:center}
+.prog-periodo-fila>span:first-child{flex:1}
+.prog-periodo-fila .prog-acciones{display:flex;gap:6px}
+.prog-periodo-fila{color:var(--danger);font-weight:600;background:#fdecea}
+html[data-theme="dark"] .prog-periodo-fila{background:#2c1a19}

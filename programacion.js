@@ -387,6 +387,32 @@ async function progOnSubmit(e) {
   if (!sin) $(".pl-el", $("#progLineas"))?.focus();
 }
 
+async function progBorrarPeriodo(filas, desde, hasta) {
+  if (!confirm(`¿Borrar el período sin llenados del ${progFechaCorta(desde)} al ${progFechaCorta(hasta)} (${filas.length} registros)?`)) return;
+  try { for (const f of filas) await DB.delete("programacion", f.id); } catch (err) { renderProgramacion(); return; }
+  const ids = new Set(filas.map((f) => f.id));
+  state.programacion = state.programacion.filter((r) => !ids.has(r.id));
+  renderProgramacion();
+  toast("Período borrado", "ok");
+}
+
+async function progEditarPeriodo(filas) {
+  const actual = filas[0].notas || PROG_MOTIVO_DEFAULT;
+  const nuevo = prompt("Motivo del período sin llenados:", actual);
+  if (nuevo === null) return;
+  const motivo = nuevo.trim() || PROG_MOTIVO_DEFAULT;
+  try {
+    for (const f of filas) {
+      const fila = { ...f, notas: motivo };
+      await DB.put("programacion", fila);
+      const i = state.programacion.findIndex((r) => r.id === f.id);
+      if (i >= 0) state.programacion[i] = fila;
+    }
+  } catch (err) { renderProgramacion(); return; }
+  renderProgramacion();
+  toast("Período actualizado", "ok");
+}
+
 async function progBorrar(fila) {
   const desc = fila.sinLlenados ? (fila.notas || PROG_MOTIVO_DEFAULT) : `${fila.elemento} (${fmtM3(fila.m3)} m3)`;
   if (!confirm(`¿Borrar de la programación del ${progFechaCorta(fila.fecha)}: ${desc}?`)) return;
@@ -484,7 +510,46 @@ function renderProgramacion() {
     return;
   }
 
-  dias.forEach((dia) => {
+  // Varios días seguidos "sin llenados" con el mismo motivo (una licencia, por
+  // ejemplo) se muestran en un solo recuadro: "del X al Y".
+  const motivoSolo = (d) => {
+    if (d.filas.length === 0 || d.filas.some((r) => !r.sinLlenados)) return null;
+    const ms = new Set(d.filas.map((r) => (r.notas || PROG_MOTIVO_DEFAULT).trim().toLowerCase()));
+    return ms.size === 1 ? [...ms][0] : null;
+  };
+  const items = [];
+  dias.forEach((d) => {
+    const m = motivoSolo(d);
+    const ult = items[items.length - 1];
+    if (m && ult && ult.periodo && ult.clave === m && progSumarDias(ult.hasta, 1) === d.fecha) {
+      ult.hasta = d.fecha; ult.filas.push(...d.filas); ult.dias.push(d);
+    } else if (m) items.push({ periodo: true, clave: m, desde: d.fecha, hasta: d.fecha, filas: [...d.filas], dias: [d] });
+    else items.push(d);
+  });
+  items.forEach((dia) => {
+    if (dia.periodo && dia.dias.length >= 2) {
+      const bloque = el("div", { class: "prog-dia prog-periodo" });
+      bloque.appendChild(el("div", { class: "prog-dia-head" }, [
+        el("span", {}, `Del ${progDiaNombre(dia.desde)} ${progFechaCorta(dia.desde)} al ${progDiaNombre(dia.hasta)} ${progFechaCorta(dia.hasta)}`),
+        el("span", {}, `${dia.dias.length} días sin llenados`),
+      ]));
+      const fila0 = dia.filas[0];
+      const fila = el("div", { class: "prog-sin prog-periodo-fila" });
+      fila.appendChild(el("span", {}, fila0.notas || PROG_MOTIVO_DEFAULT));
+      if (editor) {
+        const acc = el("span", { class: "prog-acciones" });
+        const b1 = el("button", { class: "ghost", type: "button", title: "Cambiar el motivo de todo el período" }, "✎");
+        b1.addEventListener("click", () => progEditarPeriodo(dia.filas));
+        const b2 = el("button", { class: "ghost danger", type: "button", title: "Borrar el período completo" }, "✕");
+        b2.addEventListener("click", () => progBorrarPeriodo(dia.filas, dia.desde, dia.hasta));
+        acc.appendChild(b1); acc.appendChild(b2);
+        fila.appendChild(acc);
+      }
+      bloque.appendChild(fila);
+      root.appendChild(bloque);
+      return;
+    }
+    if (dia.periodo) dia = dia.dias[0];
     const vacio = dia.filas.length === 0;
     const bloque = el("div", { class: "prog-dia" + (vacio ? " prog-dia-vacio" : "") });
     bloque.appendChild(el("div", { class: "prog-dia-head" }, [
