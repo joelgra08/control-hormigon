@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "3.0.24";
+const APP_VERSION = "3.0.25";
 const URL_APP_OFICIAL = "https://joelgra08.github.io/control-hormigon/";
 
 // ---------- Bloqueo de versiones viejas ----------
@@ -2867,6 +2867,31 @@ function remitosConProbetas() {
 function renderProbetas() {
   if (typeof labAsegurar === "function") labAsegurar();
   if (typeof labRenderResistencias === "function") labRenderResistencias();
+  const rows = remitosConProbetas();
+  const tbody = $("#tablaProbetas tbody");
+  tbody.innerHTML = "";
+  if (rows.length === 0) {
+    $("#probetasEmpty").style.display = "block";
+    $("#tablaProbetasWrap").style.display = "none";
+    return;
+  }
+  $("#probetasEmpty").style.display = "none";
+  $("#tablaProbetasWrap").style.display = "block";
+  rows.forEach((r) => {
+    const horm = byId(state.catalogo.hormigones, r.hormigonId);
+    const elementos = state.lineas.filter((l) => l.remitoId === r.id)
+      .map((l) => byId(state.catalogo.elementos, l.elementoId))
+      .filter(Boolean).map((e) => e.nombre);
+    const tr = el("tr");
+    tr.appendChild(el("td", {}, fmtFechaCorta(r.fecha)));
+    tr.appendChild(el("td", {}, r.remitoNro || "-"));
+    tr.appendChild(el("td", {}, horm ? `${horm.codigo} (${horm.resistencia})` : "-"));
+    tr.appendChild(el("td", {}, [...new Set(elementos)].join(", ") || "-"));
+    tr.appendChild(el("td", {}, fmtProbeta(r, 1) ?? "-"));
+    tr.appendChild(el("td", {}, fmtProbeta(r, 2) ?? "-"));
+    tr.appendChild(el("td", {}, fmtProbeta(r, 3) ?? "-"));
+    tbody.appendChild(tr);
+  });
 }
 
 function exportarProbetasExcel() {

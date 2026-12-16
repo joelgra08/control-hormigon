@@ -579,7 +579,16 @@
         <div class="field"><label>Hasta</label><input type="date" id="probetasHasta" /></div>
         <div class="field" style="justify-content:flex-end"><button id="btnBuscarProbetas" class="primary">Buscar</button></div>
       </div>
-      <div id="labPanel"></div>
+      <div id="probetasEmpty" class="empty-state">No hay remitos con probetas cargadas en ese rango.</div>
+      <div id="tablaProbetasWrap" class="table-scroll cards-movil">
+        <table id="tablaProbetas">
+          <thead>
+            <tr><th>Fecha</th><th>N° Remito</th><th>Tipo de hormigón</th><th>Elemento(s)</th><th>Probeta 1</th><th>Probeta 2</th><th>Probeta 3</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="labPanel" style="margin-top:14px"></div>
     </div>
 
     <div class="panel" id="resPanel">
