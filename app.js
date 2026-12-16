@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "3.0.22";
+const APP_VERSION = "3.0.23";
 const URL_APP_OFICIAL = "https://joelgra08.github.io/control-hormigon/";
 
 // ---------- Bloqueo de versiones viejas ----------
@@ -2865,6 +2865,7 @@ function remitosConProbetas() {
 }
 
 function renderProbetas() {
+  if (typeof labAsegurar === "function") labAsegurar();
   const rows = remitosConProbetas();
   const tbody = $("#tablaProbetas tbody");
   tbody.innerHTML = "";
@@ -2886,9 +2887,11 @@ function renderProbetas() {
     tr.appendChild(el("td", {}, r.remitoNro || "-"));
     tr.appendChild(el("td", {}, horm ? `${horm.codigo} (${horm.resistencia})` : "-"));
     tr.appendChild(el("td", {}, [...new Set(elementos)].join(", ") || "-"));
-    tr.appendChild(el("td", {}, fmtProbeta(r, 1) ?? "-"));
-    tr.appendChild(el("td", {}, fmtProbeta(r, 2) ?? "-"));
-    tr.appendChild(el("td", {}, fmtProbeta(r, 3) ?? "-"));
+    [1, 2, 3].forEach((n) => {
+      const num = fmtProbeta(r, n);
+      const chips = num !== null && typeof labChips === "function" ? labChips(r["probeta" + n], horm) : null;
+      tr.appendChild(el("td", {}, [el("div", {}, num ?? "-"), chips]));
+    });
     tbody.appendChild(tr);
   });
 }
@@ -2921,6 +2924,7 @@ function exportarProbetasExcel() {
       "Tipo de hormigón": horm ? `${horm.codigo} (${horm.resistencia})` : "",
       "Asentamiento (cm)": asent,
       "N° de probeta": [1, 2, 3].map((n) => fmtProbeta(r, n)).filter((x) => x !== null).join(" / "),
+      "Resultados lab": [1, 2, 3].map((n) => (r["probeta" + n] ? labTextoResultados(r["probeta" + n]) : "")).filter(Boolean).join(" || "),
       "Bomba": bomba,
       "Elemento(s)": elementos,
       "Tiempo planta-descarga (hs)": tiempo,

@@ -254,3 +254,18 @@ select.plan-inline { min-width: 74px; }
   html[data-nav-mini] #app:has(nav.tabs:focus-within) .footer-note { display: block; z-index: 76; }
 }
 @media (min-width: 901px) { nav.tabs .nav-mini-btn + .nav-grp { padding-top: 8px; } }
+
+/* ---- Probetas: resultados del laboratorio ---- */
+.res-lab-lista { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.res-lab { font-size: 11px; line-height: 1; padding: 3px 6px; border-radius: 999px; background: var(--bg-soft, #eee); color: var(--text, #333); border: 1px solid var(--border, #ddd); white-space: nowrap; }
+.res-lab.res-ok { background: #e6f4ea; border-color: #b7dfc3; color: #1e6b35; }
+.res-lab.res-bajo { background: #fde8e8; border-color: #f2b8b8; color: #a31515; font-weight: 600; }
+.res-lab.res-pend { font-style: italic; opacity: .75; }
+.lab-det { margin-bottom: 14px; border: 1px solid var(--border, #ddd); border-radius: 10px; padding: 8px 12px; }
+.lab-det > summary { cursor: pointer; font-weight: 600; }
+.lab-caja { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.lab-caja .lab-pdf { align-self: stretch; }
+.lab-pdf { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 4px 0; border-top: 1px solid var(--border, #eee); }
+.lab-pdf-nombre { flex: 1 1 220px; }
+html[data-tema="oscuro"] .res-lab.res-ok, .oscuro .res-lab.res-ok { background: #16301f; color: #8fd6a5; border-color: #24533a; }
+html[data-tema="oscuro"] .res-lab.res-bajo, .oscuro .res-lab.res-bajo { background: #3a1818; color: #ff9d9d; border-color: #6b2a2a; }

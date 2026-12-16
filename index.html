@@ -568,7 +568,8 @@
         <h2>Reporte de probetas</h2>
         <button id="btnExportarProbetas" class="primary">⬇ Exportar a Excel</button>
       </div>
-      <p class="hint">Un renglón por remito (no por elemento), con sus 3 probetas correlativas. Pensado para mandarle al encargado de romper probetas.</p>
+      <p class="hint">Un renglón por remito (no por elemento), con sus 3 probetas correlativas y los resultados de los ensayos del laboratorio.</p>
+      <div id="labPanel"></div>
       <div class="row" style="margin-bottom:14px">
         <div class="field"><label>Desde</label><input type="date" id="probetasDesde" /></div>
         <div class="field"><label>Hasta</label><input type="date" id="probetasHasta" /></div>
@@ -1094,6 +1095,7 @@
 <script src="plandia.js"></script>
 <script src="armaduras.js"></script>
 <script src="planta.js"></script>
+<script src="probetas-lab.js"></script>
 <script src="escanear.js"></script>
 <script src="app.js"></script>
 <script>

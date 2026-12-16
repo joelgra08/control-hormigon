@@ -2,6 +2,11 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.23
+- Probetas: junto a cada número de probeta aparece el resultado del ensayo del laboratorio (edad en días y MPa; a 28 días en verde si cumple la resistencia del hormigón y en rojo si no; "rompe dd/mm" si todavía no se rompió). Pasando el cursor se ve la carga en kN, la fecha de rotura y el tipo de rotura.
+- Probetas: panel "Informes del laboratorio" con los PDF de Iglesias para abrirlos. Admin y asistente pueden subir PDF nuevos: se guardan y se leen los resultados solos (si el PDF es un escaneo se guarda igual, pero no se leen los números).
+- El Excel de probetas suma la columna "Resultados lab".
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.22
 - "Avance de hormigón" pasó a llamarse "Avance de suministro" (cuadro y imagen). La imagen es más compacta y simple: totales en una sola franja, tarjetas más bajas y un resumen por tipo de hormigón sin barras.
 
