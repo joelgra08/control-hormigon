@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.29
+- Arreglo: al repartir un día del Plan que tenía un elemento recién agregado, el guardado fallaba al final (created_at) y los remitos precargados quedaban duplicados. Ahora se guarda completo.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.28
 - Plan: los remitos precargados ahora guardan sus números de probeta (con * si están repetidas) y "sin probetas". Al abrir el día en el Plan aparecen ya cargados; se agregan las horas y se reparten los elementos. Diciembre quedó numerado de la 3673 a la 3852.
 

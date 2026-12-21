@@ -189,6 +189,9 @@ const DB = {
     rows = rows.map((r) => {
       const completa = {};
       todasLasClaves.forEach((k) => (completa[k] = k in r ? r[k] : null));
+      // created_at no admite null: si una fila nueva viaja junto con filas que
+      // ya lo traían, se le pone la fecha de ahora (antes eso rompía el guardado).
+      if ("created_at" in completa && completa.created_at == null) completa.created_at = new Date().toISOString();
       return completa;
     });
     const CHUNK = 500; // evitar pedidos gigantes en restauraciones grandes
