@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.0.28
+- Plan: los remitos precargados ahora guardan sus números de probeta (con * si están repetidas) y "sin probetas". Al abrir el día en el Plan aparecen ya cargados; se agregan las horas y se reparten los elementos. Diciembre quedó numerado de la 3673 a la 3852.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.27
 - Programación: los días seguidos "sin llenados" con el mismo motivo (licencia, paro, etc.) se muestran en un solo recuadro "Del X al Y". Se puede cambiar el motivo o borrar el período entero.
 

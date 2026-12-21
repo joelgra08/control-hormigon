@@ -699,6 +699,17 @@ function planRenumerarProbetas() {
   }));
 }
 
+function planPint(v) { const n = parseInt(v, 10); return isNaN(n) ? null : n; }
+
+// Probetas que ya trae un remito precargado (número, repetidas con * o "sin probetas").
+function planProbetasDePre(q) {
+  const ps = [q.probeta1, q.probeta2, q.probeta3].map((v) => (v === null || v === undefined ? "" : String(v)));
+  const hay = ps.some((v) => v !== "");
+  const rep = String(q.probetasRepetidas || "").split(",").map((x) => x.trim());
+  return { p1: ps[0], p2: ps[1], p3: ps[2], pManual: hay, pSin: !hay && !!q.sinProbetas,
+    rep: { p1: rep.includes("1"), p2: rep.includes("2"), p3: rep.includes("3") } };
+}
+
 function renderPlanRemitosForm() {
   const tbody = $("#tablaPlanRemitos tbody");
   tbody.innerHTML = "";
@@ -709,6 +720,7 @@ function renderPlanRemitosForm() {
         preId: q.id, proveedorId: q.proveedorId || "", nro: q.nro || "", hormigon: q.hormigon || "",
         m3: q.m3 ? String(q.m3).replace(".", ",") : "", asentamiento: q.asentamiento != null ? String(q.asentamiento).replace(".", ",") : "",
         horaAObra: q.horaAObra || "", horaDescarga: q.horaDescarga || "", bombeo: !!q.bombeo,
+        ...planProbetasDePre(q),
       }));
       const nrosPre = new Set(planUI.remitos.map((x) => (x.nro || "").trim().toLowerCase()));
       planRemitosSinElemento().filter((r) => !nrosPre.has((r.remitoNro || "").trim().toLowerCase())).forEach((r) => {
@@ -1060,6 +1072,9 @@ async function planGuardarPrecargados() {
     id: r.preId || uid("prem"), obraId: state.obraId, fecha: state.planFecha, proveedorId: r.proveedorId,
     nro: String(r.nro).trim(), hormigon: r.hormigon || null, m3: planNum(r.m3) || 0, asentamiento: planNum(r.asentamiento),
     horaAObra: r.horaAObra || null, horaDescarga: r.horaDescarga || null, bombeo: !!r.bombeo,
+    probeta1: planPint(r.p1), probeta2: planPint(r.p2), probeta3: planPint(r.p3),
+    probetasRepetidas: [1, 2, 3].filter((n) => (r.rep || {})["p" + n] && planPint(r["p" + n]) !== null).join(",") || null,
+    sinProbetas: !!r.pSin,
   }));
   const ids = new Set(nuevos.map((x) => x.id));
   const sobran = planPreDelDia().filter((x) => !ids.has(x.id));
