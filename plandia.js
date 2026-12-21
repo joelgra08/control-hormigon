@@ -972,7 +972,16 @@ async function planCerrarYaGuardados(plan) {
   } catch (e) { /* el aviso lo muestra la capa de datos */ }
 }
 
+let planGuardandoRemitos = false;
 async function planGuardarRemitos() {
+  // Evita el doble clic: si ya se está guardando, no se vuelve a lanzar (duplicaba los remitos).
+  if (planGuardandoRemitos) return;
+  planGuardandoRemitos = true;
+  const b = $("#btnPlanGuardar"); if (b) b.disabled = true;
+  try { await planGuardarRemitosInterno(); } finally { planGuardandoRemitos = false; if (b) b.disabled = false; }
+}
+
+async function planGuardarRemitosInterno() {
   if (!puedeAgregar()) return;
   const pv = planUI.preview;
   if (!pv) return;
