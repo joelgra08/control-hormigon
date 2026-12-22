@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "3.1.8";
+const APP_VERSION = "3.1.9";
 const URL_APP_OFICIAL = "https://joelgra08.github.io/control-hormigon/";
 
 // ---------- Bloqueo de versiones viejas ----------
@@ -567,7 +567,35 @@ function navAplicarMini(mini) {
   }
   try { localStorage.setItem("navMini", mini ? "1" : "0"); } catch (e) { /* sin storage */ }
 }
+// Ancho del menú lateral: se arrastra el borde derecho; entre 200 y 460 px; se recuerda en este navegador.
+function bindNavResize() {
+  if (document.getElementById("navResize")) return;
+  const asa = el("div", { id: "navResize", class: "nav-resize", title: "Arrastrá para cambiar el ancho del menú (doble clic: ancho original)" });
+  document.body.appendChild(asa);
+  const poner = (w) => document.documentElement.style.setProperty("--nav-w", w + "px");
+  asa.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    asa.setPointerCapture(e.pointerId);
+    document.documentElement.classList.add("nav-arrastrando");
+    const mover = (ev) => poner(Math.max(200, Math.min(460, Math.round(ev.clientX))));
+    const soltar = () => {
+      document.documentElement.classList.remove("nav-arrastrando");
+      asa.removeEventListener("pointermove", mover);
+      asa.removeEventListener("pointerup", soltar);
+      const w = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--nav-w"), 10);
+      if (w) { try { localStorage.setItem("navAncho", String(w)); } catch (err) { /* sin storage */ } }
+    };
+    asa.addEventListener("pointermove", mover);
+    asa.addEventListener("pointerup", soltar);
+  });
+  asa.addEventListener("dblclick", () => {
+    document.documentElement.style.removeProperty("--nav-w");
+    try { localStorage.removeItem("navAncho"); } catch (err) { /* sin storage */ }
+  });
+}
+
 function bindNavMini() {
+  bindNavResize();
   const b = document.getElementById("btnNavMini");
   if (!b) return;
   navAplicarMini(document.documentElement.hasAttribute("data-nav-mini"));

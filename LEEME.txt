@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.1.9
+- El menú lateral se puede ensanchar arrastrando su borde derecho (200 a 460 px). Doble clic en el borde vuelve al ancho original. Se recuerda en cada navegador.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.1.8
 - Logo decc de la pantalla de empresa más claro.
 

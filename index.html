@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" id="appleIcon" href="apple-touch-icon.png" />
 <meta name="apple-mobile-web-app-title" content="ControlHormigón" />
-<script>try{if(localStorage.getItem("tema")==="oscuro")document.documentElement.setAttribute("data-theme","dark");if(localStorage.getItem("navMini")==="1")document.documentElement.setAttribute("data-nav-mini","");var p=localStorage.getItem("paletaObra");if(p&&p!=="verde")document.documentElement.setAttribute("data-paleta",p)}catch(e){}</script>
+<script>try{if(localStorage.getItem("tema")==="oscuro")document.documentElement.setAttribute("data-theme","dark");if(localStorage.getItem("navMini")==="1")document.documentElement.setAttribute("data-nav-mini","");var nw=parseInt(localStorage.getItem("navAncho"),10);if(nw>=200&&nw<=460)document.documentElement.style.setProperty("--nav-w",nw+"px");var p=localStorage.getItem("paletaObra");if(p&&p!=="verde")document.documentElement.setAttribute("data-paleta",p)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" />
 <link rel="stylesheet" href="styles.css" />
