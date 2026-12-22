@@ -466,6 +466,17 @@ function renderProgramacion() {
   const unificado = zona === "TODAS";
   const editor = progPuedeEditar();
 
+  // Proveedor de hormigón: elige desde qué fecha mirar (hoy o más adelante, nunca para atrás)
+  // y ve los 14 días a partir de ahí.
+  if (esProveedorHormigon()) {
+    const hoy = progHoy();
+    let d = state.prog.desde || hoy;
+    if (d < hoy) d = hoy;
+    state.prog.desde = d;
+    state.prog.hasta = progSumarDias(d, 13);
+    $("#progDesde").min = hoy;
+  }
+
   $all("#progZonaTabs button").forEach((b) => b.classList.toggle("active", b.dataset.zona === zona));
   $("#progNoDisponible").style.display = state.programacionDisponible ? "none" : "block";
   $("#progFormPanel").style.display = (!state.programacionDisponible || unificado) ? "none" : "";
@@ -1486,6 +1497,7 @@ function bindProgramacionHandlers() {
   $("#btnAvCopiar").addEventListener("click", progAvanceCopiar);
 
   const onRango = () => {
+    if (esProveedorHormigon() && (!$("#progDesde").value || $("#progDesde").value < progHoy())) $("#progDesde").value = progHoy();
     state.prog.desde = $("#progDesde").value;
     state.prog.hasta = $("#progHasta").value;
     renderProgramacion();

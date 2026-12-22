@@ -484,7 +484,6 @@ body[data-rol="proveedor_hormigon"] nav.tabs button:not([data-tab="programacion"
   display: none !important;
 }
 body[data-rol="proveedor_hormigon"] #progZonaTabs button:not([data-zona="TODAS"]),
-body[data-rol="proveedor_hormigon"] #progDesdeField,
 body[data-rol="proveedor_hormigon"] #progHastaField,
 body[data-rol="proveedor_hormigon"] #btnProg14,
 body[data-rol="proveedor_hormigon"] #btnProgExportarPDF,
