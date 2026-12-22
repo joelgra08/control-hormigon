@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.1.13
+- Arreglo: en Resistencias las barras ya no pasan por encima del cabezal al hacer scroll.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.1.12
 - Descargo del pie: se quita la frase de propiedad.
 

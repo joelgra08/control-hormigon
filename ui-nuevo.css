@@ -366,3 +366,6 @@ html[data-theme="dark"] .prog-periodo-fila{background:#2c1a19}
 
 /* v3.1.10 — descargo de propiedad en el pie del menú */
 .footer-legal { display: block; margin-top: 5px; font-size: 9px; line-height: 1.35; color: #c8cecb; }
+
+/* v3.1.13 — el cabezal fijo de las tablas queda por encima de las barras/íconos al hacer scroll */
+thead th { z-index: 5; }
