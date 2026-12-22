@@ -339,3 +339,6 @@ html[data-theme="dark"] .prog-periodo-fila{background:#2c1a19}
 
 /* v3.1.3 — logo más suave */
 .po-marca { width: 132px; height: 43px; background-color: #8a8a8a; }
+
+/* v3.1.4 — versión al pie del login */
+.login-version { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; font-size: 12px; font-weight: 300; color: #9a9a9a; letter-spacing: .02em; }

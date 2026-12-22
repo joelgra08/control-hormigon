@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "3.1.3";
+const APP_VERSION = "3.1.4";
 const URL_APP_OFICIAL = "https://joelgra08.github.io/control-hormigon/";
 
 // ---------- Bloqueo de versiones viejas ----------
@@ -451,6 +451,8 @@ async function init() {
     footerVersion.innerHTML = `Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión ${APP_VERSION}`;
   }
 
+  const lv = document.getElementById("loginVersion");
+  if (lv) lv.textContent = "Versión " + APP_VERSION;
   bindLoginForm();
   supabaseClient.auth.onAuthStateChange((event) => {
     if (event === "SIGNED_OUT") { cacheBorrar(); mostrarLogin(); }
