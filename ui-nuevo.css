@@ -363,3 +363,6 @@ html[data-theme="dark"] .prog-periodo-fila{background:#2c1a19}
   .nav-resize:hover::after, html.nav-arrastrando .nav-resize::after { background: var(--primary); opacity: .55; }
   html.nav-arrastrando { cursor: col-resize; user-select: none; }
 }
+
+/* v3.1.10 — descargo de propiedad en el pie del menú */
+.footer-legal { display: block; margin-top: 5px; font-size: 9px; line-height: 1.35; color: #c8cecb; }

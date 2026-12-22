@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "3.1.9";
+const APP_VERSION = "3.1.10";
 const URL_APP_OFICIAL = "https://joelgra08.github.io/control-hormigon/";
 
 // ---------- Bloqueo de versiones viejas ----------
@@ -448,7 +448,7 @@ function onCambioRealtime() {
 async function init() {
   const footerVersion = document.getElementById("footerVersion");
   if (footerVersion) {
-    footerVersion.innerHTML = `Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión ${APP_VERSION}`;
+    footerVersion.innerHTML = `Desarrollado por <a href="https://www.linkedin.com/in/joelgra/" target="_blank" rel="noopener noreferrer">Graña Zeballos Reiner Joel</a>. RUT 100811800012. DECC ©. Versión ${APP_VERSION}<br><span class="footer-legal">Este sistema es propiedad de DECC. Su uso está limitado a los usuarios autorizados, y queda prohibida su copia, reproducción o distribución, total o parcial, sin autorización escrita de DECC.</span>`;
   }
 
   const lv = document.getElementById("loginVersion");
