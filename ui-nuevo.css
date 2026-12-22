@@ -350,3 +350,7 @@ html[data-theme="dark"] .prog-periodo-fila{background:#2c1a19}
 .po-cargando .po-pie { visibility: hidden; }
 @keyframes po-sombra { from { background-position: 100% 0; } to { background-position: 0% 0; } }
 @media (prefers-reduced-motion: reduce) { .po-cargando .po-marca { animation-duration: 4s; } }
+
+/* v3.1.8 — logo aún más claro */
+.po-marca { background-color: #b4b4b4; }
+.po-cargando .po-marca { background-color: #d2d2d2; }

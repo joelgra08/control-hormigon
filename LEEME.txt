@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.1.8
+- Logo decc de la pantalla de empresa más claro.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.1.7
 - Proveedor de hormigón: elige también la fecha "Hasta" (no puede ser anterior al "Desde").
 
