@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "3.0.30";
+const APP_VERSION = "3.1.0";
 const URL_APP_OFICIAL = "https://joelgra08.github.io/control-hormigon/";
 
 // ---------- Bloqueo de versiones viejas ----------
@@ -343,6 +343,7 @@ async function refrescarTrasCache() {
   aplicarLogoObra(state.obraId);
   verificarRecordatorioBackup();
   if (typeof plantaImportarDesdeURL === "function") plantaImportarDesdeURL();
+  mostrarPantallaObras();
 }
 
 async function setObraActiva(obraId) {
@@ -467,6 +468,7 @@ async function continuarInicioLuegoDeLogin() {
   const cache = await cacheLeer();
   if (cache && cache.v === 1 && state.miPerfil && cache.uid === state.miPerfil.id && byId(cache.obras || [], cache.obraId)) {
     await iniciarDesdeCache(cache);
+    mostrarPantallaObras();
     return;
   }
   await loadObras();
@@ -586,6 +588,57 @@ function showTab(tab) {
 // =========================================================
 //  OBRAS
 // =========================================================
+// ---------- Pantalla de empresa → obra (v3.1.0) ----------
+// Después del login se elige la empresa y luego la obra. Todos ven Zulamian;
+// DECC solo la ve el administrador (Joel). La empresa de cada obra se guarda en obras.empresa.
+const EMPRESAS_TODAS = ["Zulamian", "DECC"];
+const EMAILS_VEN_DECC = ["jgrana@zulamian.com"];
+const empresaDeObra = (o) => (o && o.empresa) || "Zulamian";
+
+async function empresasPermitidas() {
+  let email = "";
+  try { const { data: { session } } = await supabaseClient.auth.getSession(); email = (session?.user?.email || "").toLowerCase(); } catch (e) { /* sin sesión */ }
+  const veDecc = EMAILS_VEN_DECC.includes(email);
+  return EMPRESAS_TODAS.filter((e) => e !== "DECC" || veDecc);
+}
+
+async function mostrarPantallaObras(paso, empresa) {
+  const ov = $("#pantallaObras");
+  if (!ov) return;
+  const permitidas = await empresasPermitidas();
+  const lista = $("#poLista");
+  lista.innerHTML = "";
+  ov.style.display = "flex";
+  const cerrar = () => { ov.style.display = "none"; };
+  if (paso === "obras" && empresa) {
+    state.empresa = empresa;
+    $("#poTitulo").textContent = "Elegí la obra";
+    $("#poSub").textContent = empresa;
+    $("#poAtras").style.display = "";
+    const obras = state.obras.filter((o) => empresaDeObra(o) === empresa);
+    if (obras.length === 0) lista.appendChild(el("p", { class: "po-sub" }, "No hay obras para mostrar en esta empresa."));
+    obras.forEach((o) => {
+      const b = el("button", { type: "button", class: "po-tarjeta" }, o.nombre, o.ubicacion ? el("small", {}, o.ubicacion) : "");
+      b.addEventListener("click", async () => {
+        if (o.id !== state.obraId) await setObraActiva(o.id);
+        state.empresa = empresa;
+        cerrar();
+      });
+      lista.appendChild(b);
+    });
+    return;
+  }
+  $("#poTitulo").textContent = "Elegí la empresa";
+  $("#poSub").textContent = "";
+  $("#poAtras").style.display = "none";
+  permitidas.forEach((e) => {
+    const n = state.obras.filter((o) => empresaDeObra(o) === e).length;
+    const b = el("button", { type: "button", class: "po-tarjeta" }, e, el("small", {}, n === 1 ? "1 obra" : `${n} obras`));
+    b.addEventListener("click", () => mostrarPantallaObras("obras", e));
+    lista.appendChild(b);
+  });
+}
+
 function renderObraSelector() {
   const sel = $("#selObra");
   sel.innerHTML = "";
@@ -634,6 +687,12 @@ function compactarHints() {
 function bindGlobalHandlers() {
   compactarHints();
   $("#selObra").addEventListener("change", (e) => setObraActiva(e.target.value));
+  $("#btnVolverObras").addEventListener("click", () => {
+    const o = byId(state.obras, state.obraId);
+    mostrarPantallaObras("obras", state.empresa || empresaDeObra(o));
+  });
+  $("#poAtras").addEventListener("click", () => mostrarPantallaObras());
+  $("#poSalir").addEventListener("click", () => cerrarSesion());
   $("#btnNuevaObra").addEventListener("click", () => openObraModal(null));
   $("#btnEditarObra").addEventListener("click", () => openObraModal(byId(state.obras, state.obraId)));
 
@@ -657,6 +716,7 @@ function bindGlobalHandlers() {
       const logoUrl = await subirLogoObraSiCorresponde(obra.id, fd.get("logoUrl"));
       Object.assign(obra, {
         nombre: fd.get("nombre").trim(),
+        empresa: fd.get("empresa") || "Zulamian",
         ubicacion: fd.get("ubicacion").trim(),
         proyectista: fd.get("proyectista").trim(),
         director: fd.get("director").trim(),
@@ -675,6 +735,7 @@ function bindGlobalHandlers() {
       const obra = {
         id: uid("obra"),
         nombre: fd.get("nombre").trim() || "Obra sin nombre",
+        empresa: fd.get("empresa") || "Zulamian",
         ubicacion: fd.get("ubicacion").trim(),
         proyectista: fd.get("proyectista").trim(),
         director: fd.get("director").trim(),
@@ -834,6 +895,7 @@ function openObraModal(obra) {
   if (obra) {
     form.id.value = obra.id;
     form.nombre.value = obra.nombre;
+    form.empresa.value = empresaDeObra(obra);
     form.ubicacion.value = obra.ubicacion || "";
     form.proyectista.value = obra.proyectista || "";
     form.director.value = obra.director || "";
@@ -845,6 +907,7 @@ function openObraModal(obra) {
   } else {
     form.id.value = "";
     form.logoUrl.value = "";
+    form.empresa.value = state.empresa || "Zulamian";
   }
   mostrarPreviewLogoObra(form.logoUrl.value);
   openModal("#modalObra");

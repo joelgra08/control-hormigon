@@ -34,6 +34,19 @@
   </form>
 </div>
 
+<div id="pantallaObras" class="pantalla-obras" style="display:none">
+  <div class="po-caja">
+    <img src="favicon-decc.png" alt="" class="po-logo" />
+    <h2 id="poTitulo">Elegí la empresa</h2>
+    <p id="poSub" class="po-sub"></p>
+    <div id="poLista" class="po-lista"></div>
+    <div class="po-pie">
+      <button id="poAtras" type="button" class="ghost-dark" style="display:none">← Empresas</button>
+      <button id="poSalir" type="button" class="ghost-dark">Salir</button>
+    </div>
+  </div>
+</div>
+
 <div id="app" style="display:none">
 
 <header class="topbar">
@@ -42,8 +55,8 @@
   </a>
   <h1>Control de Hormigón</h1>
   <div class="obra-selector">
-    <label style="color:#cfe0d6;font-size:12px">Obra:</label>
-    <select id="selObra"></select>
+    <button id="btnVolverObras" type="button" class="ghost-dark" title="Elegir otra empresa u obra">← Volver a obras</button>
+    <select id="selObra" style="display:none"></select>
     <button id="btnEditarObra" class="solo-admin" title="Editar obra">✎</button>
     <button id="btnNuevaObra" class="solo-admin" title="Nueva obra">+ Obra</button>
     <span id="saveStatus" class="save-status" title="Todo lo que cargás se guarda en el servidor compartido">Guardado</span>
@@ -1045,6 +1058,10 @@
       <div class="field" style="margin-bottom:8px">
         <label>Nombre de la obra *</label>
         <input type="text" name="nombre" required />
+      </div>
+      <div class="field" style="margin-bottom:8px">
+        <label>Empresa</label>
+        <select name="empresa"><option value="Zulamian">Zulamian</option><option value="DECC">DECC</option></select>
       </div>
       <div class="field" style="margin-bottom:8px">
         <label>Ubicación</label>

@@ -306,3 +306,16 @@ html[data-theme="dark"] .res-pill.res-wa { background: #3a2e10; color: #f5c46a; 
 .prog-periodo-fila .prog-acciones{display:flex;gap:6px}
 .prog-periodo-fila{color:var(--danger);font-weight:600;background:#fdecea}
 html[data-theme="dark"] .prog-periodo-fila{background:#2c1a19}
+
+/* v3.1.0 — Pantalla de elección de empresa y obra */
+.pantalla-obras { position: fixed; inset: 0; z-index: 9000; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto; }
+.po-caja { width: 100%; max-width: 560px; text-align: center; }
+.po-logo { height: 54px; padding: 8px 12px; border-radius: 12px; background: var(--primary); object-fit: contain; }
+.po-caja h2 { margin: 16px 0 4px; font-size: 22px; color: var(--text); }
+.po-sub { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+.po-lista { display: grid; gap: 12px; }
+.po-tarjeta { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--border); background: var(--panel); color: var(--text); cursor: pointer; font-size: 17px; font-weight: 650; }
+.po-tarjeta small { font-weight: 400; color: var(--muted); font-size: 13px; }
+.po-tarjeta:hover { border-color: var(--primary); background: var(--tint); }
+.po-pie { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; }
+#btnVolverObras { white-space: nowrap; }

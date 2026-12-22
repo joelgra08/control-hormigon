@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.1.0
+- Después de iniciar sesión se elige la empresa (Zulamian; DECC solo la ve el administrador) y luego la obra. Arriba, en lugar del menú de obras, hay un botón "← Volver a obras". Cada obra guarda su empresa (campo nuevo en el formulario de obra).
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.0.30
 - Arreglo: el botón de guardar el reparto del Plan ya no se puede lanzar dos veces (un doble clic duplicaba los remitos del día).
 
