@@ -473,8 +473,11 @@ function renderProgramacion() {
     let d = state.prog.desde || hoy;
     if (d < hoy) d = hoy;
     state.prog.desde = d;
-    state.prog.hasta = progSumarDias(d, 13);
+    let h = state.prog.hasta || progSumarDias(d, 13);
+    if (h < d) h = progSumarDias(d, 13);
+    state.prog.hasta = h;
     $("#progDesde").min = hoy;
+    $("#progHasta").min = d;
   }
 
   $all("#progZonaTabs button").forEach((b) => b.classList.toggle("active", b.dataset.zona === zona));
@@ -1497,7 +1500,10 @@ function bindProgramacionHandlers() {
   $("#btnAvCopiar").addEventListener("click", progAvanceCopiar);
 
   const onRango = () => {
-    if (esProveedorHormigon() && (!$("#progDesde").value || $("#progDesde").value < progHoy())) $("#progDesde").value = progHoy();
+    if (esProveedorHormigon()) {
+      if (!$("#progDesde").value || $("#progDesde").value < progHoy()) $("#progDesde").value = progHoy();
+      if (!$("#progHasta").value || $("#progHasta").value < $("#progDesde").value) $("#progHasta").value = progSumarDias($("#progDesde").value, 13);
+    }
     state.prog.desde = $("#progDesde").value;
     state.prog.hasta = $("#progHasta").value;
     renderProgramacion();
