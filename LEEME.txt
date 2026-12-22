@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.1.3
+- Logo de la pantalla de empresa más suave. La pantalla de empresa/obra ya no depende de que todos los archivos estén actualizados al mismo tiempo.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.1.2
 - Pantalla de empresa/obra: logo DECC (como la marca de agua, en gris oscuro) en lugar de la "d", y tipografía más fina.
 

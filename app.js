@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "3.1.2";
+const APP_VERSION = "3.1.3";
 const URL_APP_OFICIAL = "https://joelgra08.github.io/control-hormigon/";
 
 // ---------- Bloqueo de versiones viejas ----------
@@ -341,9 +341,9 @@ async function refrescarTrasCache() {
   }
   suscribirRealtime(state.obraId);
   aplicarLogoObra(state.obraId);
-  verificarRecordatorioBackup();
-  if (typeof plantaImportarDesdeURL === "function") plantaImportarDesdeURL();
-  mostrarPantallaObras();
+  try { verificarRecordatorioBackup(); } catch (e) { console.error(e); }
+  if (typeof plantaImportarDesdeURL === "function") { try { plantaImportarDesdeURL(); } catch (e) { console.error(e); } }
+  mostrarPantallaObras().catch((e) => { console.error("[Obras]", e); const o = $("#pantallaObras"); if (o) o.style.display = "none"; });
 }
 
 async function setObraActiva(obraId) {
@@ -726,11 +726,11 @@ function compactarHints() {
 function bindGlobalHandlers() {
   compactarHints();
   $("#selObra").addEventListener("change", (e) => setObraActiva(e.target.value));
-  $("#btnVolverObras").addEventListener("click", () => {
+  $("#btnVolverObras")?.addEventListener("click", () => {
     const o = byId(state.obras, state.obraId);
     mostrarPantallaObras("obras", state.empresa || empresaDeObra(o));
   });
-  $("#formEmpresa").addEventListener("submit", async (e) => {
+  $("#formEmpresa")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const nombre = e.target.nombre.value;
     const pal = e.target.paleta.value;
@@ -740,8 +740,8 @@ function bindGlobalHandlers() {
     closeModal("#modalEmpresa");
     toast("Empresa guardada", "ok");
   });
-  $("#poAtras").addEventListener("click", () => mostrarPantallaObras());
-  $("#poSalir").addEventListener("click", () => cerrarSesion());
+  $("#poAtras")?.addEventListener("click", () => mostrarPantallaObras());
+  $("#poSalir")?.addEventListener("click", () => cerrarSesion());
   $("#btnNuevaObra").addEventListener("click", () => openObraModal(null));
   $("#btnEditarObra").addEventListener("click", () => openObraModal(byId(state.obras, state.obraId)));
 
