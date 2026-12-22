@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "3.1.0";
+const APP_VERSION = "3.1.1";
 const URL_APP_OFICIAL = "https://joelgra08.github.io/control-hormigon/";
 
 // ---------- Bloqueo de versiones viejas ----------
@@ -358,10 +358,17 @@ async function setObraActiva(obraId) {
 // Muestra el logo propio de la obra elegida arriba a la izquierda; si la
 // obra no tiene uno cargado, se usa el ícono genérico de la app.
 function aplicarPaletaObra(obra) {
-  const p = obra && obra.paleta && obra.paleta !== "verde" ? obra.paleta : "";
+  // v3.1.1: la paleta es de la empresa. Si todavía no se leyó, queda la que ya estaba puesta.
+  const cfg = state.empresasCfg;
+  if (!cfg) return;
+  const pe = cfg[empresaDeObra(obra)];
+  aplicarPaleta(pe && pe.paleta);
+}
+function aplicarPaleta(pal, guardar = true) {
+  const p = pal && pal !== "verde" ? (pal === "bordeaux" ? "rojo" : pal) : "";
   if (p) document.documentElement.setAttribute("data-paleta", p);
   else document.documentElement.removeAttribute("data-paleta");
-  try { localStorage.setItem("paletaObra", p || "verde"); } catch (e) { /* sin storage */ }
+  if (guardar) { try { localStorage.setItem("paletaObra", p || "verde"); } catch (e) { /* sin storage */ } }
 }
 
 function aplicarLogoObra(obraId) {
@@ -481,6 +488,7 @@ async function continuarInicioLuegoDeLogin() {
       await loadObras();
     } else {
       toast("Todavía no tenés ninguna obra asignada. Pedile al administrador que te dé acceso.", "error");
+      const ovx = $("#pantallaObras"); if (ovx) ovx.style.display = "none";
       bindTabs();
       bindGlobalHandlers();
       aplicarPermisosUI();
@@ -602,16 +610,29 @@ async function empresasPermitidas() {
   return EMPRESAS_TODAS.filter((e) => e !== "DECC" || veDecc);
 }
 
+async function cargarEmpresasCfg() {
+  const cfg = {};
+  EMPRESAS_TODAS.forEach((n) => { cfg[n] = { paleta: null }; });
+  try {
+    const { data } = await supabaseClient.from("empresas").select("*");
+    (data || []).forEach((r) => { cfg[r.nombre] = { paleta: r.paleta || null }; });
+  } catch (e) { console.warn("[Empresas] No se pudo leer:", e); }
+  state.empresasCfg = cfg;
+}
+
 async function mostrarPantallaObras(paso, empresa) {
   const ov = $("#pantallaObras");
   if (!ov) return;
   const permitidas = await empresasPermitidas();
+  if (!state.empresasCfg) await cargarEmpresasCfg();
   const lista = $("#poLista");
   lista.innerHTML = "";
   ov.style.display = "flex";
   const cerrar = () => { ov.style.display = "none"; };
   if (paso === "obras" && empresa) {
     state.empresa = empresa;
+    ov.classList.remove("po-gris");
+    aplicarPaleta(state.empresasCfg[empresa]?.paleta);
     $("#poTitulo").textContent = "Elegí la obra";
     $("#poSub").textContent = empresa;
     $("#poAtras").style.display = "";
@@ -628,6 +649,9 @@ async function mostrarPantallaObras(paso, empresa) {
     });
     return;
   }
+  // Antes de elegir empresa todo se ve en escala de grises.
+  ov.classList.add("po-gris");
+  aplicarPaleta("neutro", false);
   $("#poTitulo").textContent = "Elegí la empresa";
   $("#poSub").textContent = "";
   $("#poAtras").style.display = "none";
@@ -635,8 +659,23 @@ async function mostrarPantallaObras(paso, empresa) {
     const n = state.obras.filter((o) => empresaDeObra(o) === e).length;
     const b = el("button", { type: "button", class: "po-tarjeta" }, e, el("small", {}, n === 1 ? "1 obra" : `${n} obras`));
     b.addEventListener("click", () => mostrarPantallaObras("obras", e));
-    lista.appendChild(b);
+    const fila = el("div", { class: "po-fila" }, b);
+    if (esAdmin()) {
+      const g = el("button", { type: "button", class: "po-config", title: "Configurar " + e, "aria-label": "Configurar " + e }, "⚙");
+      g.addEventListener("click", () => abrirConfigEmpresa(e));
+      fila.appendChild(g);
+    }
+    lista.appendChild(fila);
   });
+}
+
+function abrirConfigEmpresa(nombre) {
+  const form = $("#formEmpresa");
+  form.nombre.value = nombre;
+  $("#modalEmpresaTitulo").textContent = "Configurar " + nombre;
+  const actual = state.empresasCfg?.[nombre]?.paleta || "verde";
+  form.paleta.value = actual === "bordeaux" ? "rojo" : actual;
+  openModal("#modalEmpresa");
 }
 
 function renderObraSelector() {
@@ -691,6 +730,16 @@ function bindGlobalHandlers() {
     const o = byId(state.obras, state.obraId);
     mostrarPantallaObras("obras", state.empresa || empresaDeObra(o));
   });
+  $("#formEmpresa").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nombre = e.target.nombre.value;
+    const pal = e.target.paleta.value;
+    const { error } = await supabaseClient.from("empresas").upsert({ nombre, paleta: pal === "verde" ? null : pal });
+    if (error) { console.error(error); return toast("No se pudo guardar la empresa: " + error.message, "error"); }
+    await cargarEmpresasCfg();
+    closeModal("#modalEmpresa");
+    toast("Empresa guardada", "ok");
+  });
   $("#poAtras").addEventListener("click", () => mostrarPantallaObras());
   $("#poSalir").addEventListener("click", () => cerrarSesion());
   $("#btnNuevaObra").addEventListener("click", () => openObraModal(null));
@@ -726,8 +775,6 @@ function bindGlobalHandlers() {
       });
       const web = (fd.get("webUrl") || "").trim();
       if (web || obra.webUrl) obra.webUrl = web || null;
-      const pal = fd.get("paleta") || "verde";
-      if (pal !== "verde" || obra.paleta) obra.paleta = pal;
       await DB.put("obras", obra);
       await loadObras();
       await setObraActiva(obra.id);
@@ -746,7 +793,6 @@ function bindGlobalHandlers() {
       obra.logoUrl = await subirLogoObraSiCorresponde(obra.id, fd.get("logoUrl"));
       const webNueva = (fd.get("webUrl") || "").trim();
       if (webNueva) obra.webUrl = webNueva;
-      if ((fd.get("paleta") || "verde") !== "verde") obra.paleta = fd.get("paleta");
       await DB.put("obras", obra);
       await seedObraCatalogo(obra.id);
       await loadObras();
@@ -903,7 +949,6 @@ function openObraModal(obra) {
     form.proximaProbeta.value = obra.proximaProbeta ?? "";
     form.logoUrl.value = obra.logoUrl || "";
     form.webUrl.value = obra.webUrl || "";
-    form.paleta.value = obra.paleta === "bordeaux" ? "rojo" : (obra.paleta || "verde");
   } else {
     form.id.value = "";
     form.logoUrl.value = "";

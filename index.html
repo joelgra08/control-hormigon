@@ -1050,6 +1050,27 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="modalEmpresa">
+  <div class="modal">
+    <h3 id="modalEmpresaTitulo">Configurar empresa</h3>
+    <form id="formEmpresa">
+      <input type="hidden" name="nombre" />
+      <div class="field" style="margin-bottom:14px">
+        <label>Paleta de colores de la empresa</label>
+        <div class="paletas">
+          <label class="paleta-op"><input type="radio" name="paleta" value="verde" checked /><span class="mu"><i style="background:#142d20"></i><i style="background:#2f6b49"></i><i style="background:#d6ebdd"></i></span>Verde</label>
+          <label class="paleta-op"><input type="radio" name="paleta" value="rojo" /><span class="mu"><i style="background:#1f1f1f"></i><i style="background:#c40000"></i><i style="background:#e6e6e6"></i></span>Rojo oscuro</label>
+          <label class="paleta-op"><input type="radio" name="paleta" value="gris" /><span class="mu"><i style="background:#22272c"></i><i style="background:#4a5560"></i><i style="background:#dde2e6"></i></span>Gris</label>
+        </div>
+      </div>
+      <div class="row" style="gap:8px;justify-content:flex-end">
+        <button type="button" class="ghost" data-close-modal>Cancelar</button>
+        <button type="submit" class="primary">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="modalObra">
   <div class="modal">
     <h3 id="modalObraTitulo">Nueva obra</h3>
@@ -1082,14 +1103,6 @@
       <div class="field" style="margin-bottom:14px">
         <label>Próxima probeta (numeración automática)</label>
         <input type="number" name="proximaProbeta" />
-      </div>
-      <div class="field" style="margin-bottom:14px">
-        <label>Paleta de colores de esta obra</label>
-        <div class="paletas">
-          <label class="paleta-op"><input type="radio" name="paleta" value="verde" checked /><span class="mu"><i style="background:#142d20"></i><i style="background:#2f6b49"></i><i style="background:#d6ebdd"></i></span>Verde</label>
-          <label class="paleta-op"><input type="radio" name="paleta" value="rojo" /><span class="mu"><i style="background:#1f1f1f"></i><i style="background:#c40000"></i><i style="background:#e6e6e6"></i></span>Rojo oscuro</label>
-          <label class="paleta-op"><input type="radio" name="paleta" value="gris" /><span class="mu"><i style="background:#22272c"></i><i style="background:#4a5560"></i><i style="background:#dde2e6"></i></span>Gris</label>
-        </div>
       </div>
       <div class="field" style="margin-bottom:14px">
         <label>Página web de la obra (opcional, es el link del ícono de arriba a la izquierda)</label>

@@ -319,3 +319,11 @@ html[data-theme="dark"] .prog-periodo-fila{background:#2c1a19}
 .po-tarjeta:hover { border-color: var(--primary); background: var(--tint); }
 .po-pie { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; }
 #btnVolverObras { white-space: nowrap; }
+
+/* v3.1.1 — escala de grises antes de elegir empresa; ⚙ de configuración (admin) */
+.pantalla-obras.po-gris { filter: grayscale(1); }
+.po-fila { display: flex; gap: 8px; align-items: stretch; }
+.po-fila .po-tarjeta { flex: 1; }
+.po-config { width: 52px; border-radius: 14px; border: 1px solid var(--border); background: var(--panel); color: var(--muted); font-size: 22px; cursor: pointer; }
+.po-config:hover { border-color: var(--primary); color: var(--primary); background: var(--tint); }
+#modalEmpresa { z-index: 9500; }

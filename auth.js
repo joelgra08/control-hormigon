@@ -32,6 +32,8 @@ function mostrarLogin(mensaje) {
 function ocultarLogin() {
   $("#loginOverlay").style.display = "none";
   $("#app").style.display = "block";
+  const po = $("#pantallaObras");
+  if (po) { po.classList.add("po-gris"); po.style.display = "flex"; $("#poTitulo").textContent = "Cargando…"; $("#poSub").textContent = ""; }
 }
 
 async function cargarMiPerfil(userId) {

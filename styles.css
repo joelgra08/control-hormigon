@@ -728,7 +728,13 @@ button.tema-switch:focus-visible { outline: 2px solid #fff; outline-offset: 2px;
   [data-theme="dark"] .cards-movil tbody tr, [data-theme="dark"] .prog-dia tbody tr { background: var(--panel); }
 }
 
-/* ---------- Paletas de color por obra ---------- */
+/* ---------- Paletas de color por empresa ---------- */
+:root[data-paleta="neutro"] {
+  --bg: #f2f2f2; --border: #dcdcdc; --text: #1e1e1e; --muted: #6e6e6e;
+  --primary: #555555; --primary-dark: #3a3a3a; --ok: #555555;
+  --top: #262626; --nav: #303030; --top-line: #5c5c5c; --nav-line: #444444;
+  --top-hover: #3d3d3d; --top-text: #e4e4e4; --nav-text: #c4c4c4; --tint: #e2e2e2; --tint2: #eeeeee;
+}
 :root[data-paleta="rojo"], :root[data-paleta="bordeaux"] {
   --bg: #f3f3f3; --border: #dddddd; --text: #1f1f1f; --muted: #6b6b6b;
   --primary: #c40000; --primary-dark: #9e0000; --ok: #4a4a4a;
