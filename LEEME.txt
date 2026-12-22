@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.1.5
+- Arreglo: un usuario podía quedar trabado en la pantalla de carga si algo fallaba al cargar los datos; ahora siempre llega a la elección de empresa/obra. Mientras carga, una sombra oscura recorre el logo decc (sin el texto "Cargando").
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.1.4
 - La pantalla de inicio de sesión muestra la versión abajo.
 

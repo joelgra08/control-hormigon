@@ -33,7 +33,7 @@ function ocultarLogin() {
   $("#loginOverlay").style.display = "none";
   $("#app").style.display = "block";
   const po = $("#pantallaObras");
-  if (po) { po.classList.add("po-gris"); po.style.display = "flex"; $("#poTitulo").textContent = "Cargando…"; $("#poSub").textContent = ""; }
+  if (po) { po.classList.add("po-gris", "po-cargando"); po.style.display = "flex"; $("#poTitulo").textContent = ""; $("#poSub").textContent = ""; $("#poLista").innerHTML = ""; }
 }
 
 async function cargarMiPerfil(userId) {

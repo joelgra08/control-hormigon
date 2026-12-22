@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "3.1.4";
+const APP_VERSION = "3.1.5";
 const URL_APP_OFICIAL = "https://joelgra08.github.io/control-hormigon/";
 
 // ---------- Bloqueo de versiones viejas ----------
@@ -343,7 +343,7 @@ async function refrescarTrasCache() {
   aplicarLogoObra(state.obraId);
   try { verificarRecordatorioBackup(); } catch (e) { console.error(e); }
   if (typeof plantaImportarDesdeURL === "function") { try { plantaImportarDesdeURL(); } catch (e) { console.error(e); } }
-  mostrarPantallaObras().catch((e) => { console.error("[Obras]", e); const o = $("#pantallaObras"); if (o) o.style.display = "none"; });
+
 }
 
 async function setObraActiva(obraId) {
@@ -472,12 +472,22 @@ async function init() {
   mostrarLogin();
 }
 
+// Siempre termina mostrando la pantalla de empresa/obra, aunque algo falle en la carga
+// (por ejemplo, un rol con lectura limitada), para que nadie quede trabado en "cargando".
 async function continuarInicioLuegoDeLogin() {
+  try { await continuarInicioInterno(); }
+  catch (e) { console.error("[Inicio]", e); }
+  finally {
+    try { await mostrarPantallaObras(); }
+    catch (e) { console.error("[Obras]", e); const o = $("#pantallaObras"); if (o) o.style.display = "none"; }
+  }
+}
+
+async function continuarInicioInterno() {
   // Si hay una copia local de este usuario, la app se muestra al instante y se actualiza después.
   const cache = await cacheLeer();
   if (cache && cache.v === 1 && state.miPerfil && cache.uid === state.miPerfil.id && byId(cache.obras || [], cache.obraId)) {
     await iniciarDesdeCache(cache);
-    mostrarPantallaObras();
     return;
   }
   await loadObras();
@@ -627,6 +637,8 @@ async function mostrarPantallaObras(paso, empresa) {
   if (!ov) return;
   const permitidas = await empresasPermitidas();
   if (!state.empresasCfg) await cargarEmpresasCfg();
+  ov.classList.remove("po-cargando");
+  if (state.obras.length === 0) { ov.style.display = "none"; return; }
   const lista = $("#poLista");
   lista.innerHTML = "";
   ov.style.display = "flex";
