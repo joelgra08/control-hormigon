@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.1.2
+- Pantalla de empresa/obra: logo DECC (como la marca de agua, en gris oscuro) en lugar de la "d", y tipografía más fina.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.1.1
 - La paleta de colores ahora es de la empresa y no de la obra (tabla nueva "empresas"). El administrador la cambia con el ⚙ de cada empresa en la pantalla de elección. Antes de elegir empresa todo se ve en escala de grises.
 

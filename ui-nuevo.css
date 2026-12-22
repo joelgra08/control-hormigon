@@ -327,3 +327,12 @@ html[data-theme="dark"] .prog-periodo-fila{background:#2c1a19}
 .po-config { width: 52px; border-radius: 14px; border: 1px solid var(--border); background: var(--panel); color: var(--muted); font-size: 22px; cursor: pointer; }
 .po-config:hover { border-color: var(--primary); color: var(--primary); background: var(--tint); }
 #modalEmpresa { z-index: 9500; }
+
+/* v3.1.2 — logo DECC (como la marca de agua, en gris más oscuro) y tipografía más fina */
+.po-marca { width: 150px; height: 49px; margin: 0 auto; background-color: #4a4a4a;
+  -webkit-mask: url("logo-decc-marca.png") center / contain no-repeat; mask: url("logo-decc-marca.png") center / contain no-repeat; }
+.po-caja h2 { font-weight: 300; font-size: 24px; letter-spacing: -0.01em; margin-top: 22px; }
+.po-sub { font-weight: 300; }
+.po-tarjeta { font-weight: 400; font-size: 16px; }
+.po-tarjeta small { font-weight: 300; }
+.po-pie button, .po-config { font-weight: 400; }
