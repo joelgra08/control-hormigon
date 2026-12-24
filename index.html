@@ -645,7 +645,7 @@
     <div class="panel">
       <div class="row between" style="align-items:center;gap:10px;flex-wrap:wrap">
         <h2 style="margin:0">Plan del día</h2>
-        <a class="link-plan-llenado solo-admin-controller" href="https://joelgra08.github.io/plan-summit/" target="_blank" rel="noopener noreferrer" style="display:none" title="Abre el plan de llenado de la torre en otra pestaña">Plan de llenado ↗</a>
+        <button type="button" id="btnPlanImportarPlan" class="primary btn-importar-plan solo-puede-agregar" style="display:none" title="Trae los llenados de este día desde el Plan de llenado de la torre">Importar desde plan diario</button>
       </div>
       <p class="hint">Cargá lo que se va a llenar ese día, con los m³ exactos de cada elemento y el hormigón mínimo que pide. A última hora cargás solo los remitos y la app los reparte entre los elementos. Un hormigón más fuerte puede cubrir uno más débil, nunca al revés.</p>
       <div id="planAviso" class="hint" style="display:none;color:#b3413a;font-weight:600"></div>
@@ -662,6 +662,16 @@
         <button type="button" id="btnPlanModelo" class="ghost">Descargar planilla modelo</button>
         <button type="button" id="btnPlantaAbrir" class="ghost" style="display:none">Plano de la planta</button>
         <button type="button" id="btnPlanVaciar" class="ghost danger" style="margin-left:auto">Vaciar plan del día</button>
+      </div>
+    </div>
+
+    <div class="panel panel-plan-llenado solo-admin-controller" style="display:none">
+      <div class="row between" style="align-items:center;gap:10px;flex-wrap:wrap">
+        <div>
+          <h3 style="margin:0">Plan de llenado</h3>
+          <p class="hint" style="margin:4px 0 0">El plan día por día de la torre, con vista 3D. Se abre en otra pestaña.</p>
+        </div>
+        <a class="link-plan-llenado" href="https://joelgra08.github.io/plan-summit/" target="_blank" rel="noopener noreferrer" style="display:none" title="Abre el plan de llenado de la torre en otra pestaña">Abrir Plan de llenado ↗</a>
       </div>
     </div>
 

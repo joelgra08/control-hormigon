@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "3.2.1";
+const APP_VERSION = "3.3.0";
 const URL_APP_OFICIAL = "https://joelgra08.github.io/control-hormigon/";
 
 // ---------- Bloqueo de versiones viejas ----------
@@ -791,6 +791,7 @@ function bindGlobalHandlers() {
   });
   $("#poAtras")?.addEventListener("click", () => mostrarPantallaObras());
   $("#poSalir")?.addEventListener("click", () => cerrarSesion());
+  $("#btnPlanImportarPlan")?.addEventListener("click", () => planImportarDesdePlanDiario());
   $("#btnNuevaObra").addEventListener("click", () => openObraModal(null));
   $("#btnEditarObra").addEventListener("click", () => openObraModal(byId(state.obras, state.obraId)));
 

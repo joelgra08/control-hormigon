@@ -75,7 +75,8 @@ function plantaDisponible() {
 // Link al Plan de llenado (otra web): solo en la obra Summit; el rol lo filtra el CSS.
 function linkPlanLlenadoActualizar() {
   const ok = plantaDisponible();
-  document.querySelectorAll(".link-plan-llenado").forEach((a) => { a.style.display = ok ? "inline-flex" : "none"; });
+  document.querySelectorAll(".link-plan-llenado, .btn-importar-plan").forEach((a) => { a.style.display = ok ? "inline-flex" : "none"; });
+  document.querySelectorAll(".panel-plan-llenado").forEach((a) => { a.style.display = ok ? "block" : "none"; });
 }
 
 function plantaNivelActual() {
@@ -339,6 +340,51 @@ function plantaLeerImport() {
   } catch (e) {
     return { error: "No se pudo leer lo que mandó el Plan de llenado." };
   }
+}
+
+// ---- Importar desde plan diario (v3.3.0) ----
+// El Plan de llenado (otra web, mismo dueño) se abre oculto con ?datos=1 y manda por postMessage
+// los llenados de cada día, en el mismo idioma que el link "Pasar a Control de Hormigón".
+function planDiarioLeer() {
+  return new Promise((resolve, reject) => {
+    const url = (window.PLAN_LLENADO_URL || "https://joelgra08.github.io/plan-summit/") + "?datos=1";
+    const origen = new URL(url, location.href).origin;
+    const fr = document.createElement("iframe");
+    fr.setAttribute("aria-hidden", "true");
+    fr.tabIndex = -1;
+    fr.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;border:0;visibility:hidden";
+    let t = null;
+    const limpiar = () => { window.removeEventListener("message", onMsg); clearTimeout(t); fr.remove(); };
+    const onMsg = (ev) => {
+      if (ev.source !== fr.contentWindow || ev.origin !== origen) return;
+      const d = ev.data;
+      if (!d || d.tipo !== "plan-dias" || !Array.isArray(d.dias)) return;
+      limpiar();
+      resolve(d.dias);
+    };
+    t = setTimeout(() => { limpiar(); reject(new Error("tiempo")); }, 25000);
+    window.addEventListener("message", onMsg);
+    fr.src = url;
+    document.body.appendChild(fr);
+  });
+}
+
+async function planImportarDesdePlanDiario() {
+  if (!puedeAgregar()) return toast("Tu usuario no puede cargar el plan del día.", "error");
+  if (!plantaDisponible()) return toast("El Plan de llenado es solo de la obra Summit.", "error");
+  const fecha = state.planFecha;
+  const btn = $("#btnPlanImportarPlan");
+  const txt = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Leyendo el plan…";
+  let dias;
+  try { dias = await planDiarioLeer(); }
+  catch (e) { toast("No pude leer el Plan de llenado. Revisá la conexión y probá de nuevo.", "error"); return; }
+  finally { btn.disabled = false; btn.textContent = txt; }
+  const dia = dias.find((x) => x.fecha === fecha);
+  if (!dia || !dia.items || !dia.items.length) return toast(`El Plan de llenado no tiene llenados para el ${fmtFechaCorta(fecha)}.`, "error");
+  plantaImport = plantaRevisarImport({ fecha, items: dia.items });
+  plantaMostrarImport();
 }
 
 async function plantaImportarDesdeURL() {

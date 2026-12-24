@@ -415,3 +415,8 @@ thead th { z-index: 5; }
   nav.tabs button.active::after, nav.tabs button[aria-current] ::after { font-weight: 650; }
   .panel h2 .info-btn, .panel h3 .info-btn { vertical-align: middle; margin-left: 8px; }
 }
+
+/* v3.3.0 — Plan del día: botón "Importar desde plan diario" y recuadro aparte con el link al Plan de llenado */
+.btn-importar-plan { align-items: center; }
+.panel-plan-llenado { padding-top: 12px; padding-bottom: 12px; }
+@media (max-width: 900px) { .btn-importar-plan { flex: 1 1 auto; justify-content: center; } }

@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.3.0
+- Plan del día: botón "Importar desde plan diario" (carga al plan del día elegido todos los elementos del Plan de llenado de la torre, con el mismo control de la planta y el hormigón). El link al Plan de llenado pasó a un recuadro aparte debajo.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.2.1
 - El ⓘ aparece siempre al lado del título de su recuadro. La ayuda larga de Programación queda detrás del ⓘ. En el celular la barra inferior muestra el ícono con un nombre corto.
 
