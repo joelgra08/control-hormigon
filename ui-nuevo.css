@@ -369,3 +369,41 @@ html[data-theme="dark"] .prog-periodo-fila{background:#2c1a19}
 
 /* v3.1.13 — el cabezal fijo de las tablas queda por encima de las barras/íconos al hacer scroll */
 thead th { z-index: 5; }
+
+/* =========================================================
+   v3.2.0 — CELULAR: orden visual y desbordes (iPhone)
+   ========================================================= */
+@media (max-width: 900px) {
+  /* Fechas y horas: en iPhone se salían de su columna y tapaban al campo de al lado */
+  input[type="date"], input[type="time"], input[type="month"], input[type="datetime-local"] {
+    -webkit-appearance: none; appearance: none;
+    display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box;
+    text-align: left; min-height: 42px; line-height: 1.2;
+  }
+  input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value,
+  input[type="month"]::-webkit-date-and-time-value { text-align: left; min-height: 1.2em; margin: 0; }
+  .field, .row > .field, .form-grid > * { min-width: 0; }
+  .panel { overflow-x: clip; }
+
+  /* Cabezal: "← Volver a obras" ocupa su lugar sin ensanchar la columna del logo (el título se leía "Control …") */
+  #btnVolverObras { grid-row: 2; grid-column: 1 / -1; min-height: 38px; justify-content: center; }
+  body[data-rol="administrador"] #btnVolverObras { grid-column: 1 / 4; }
+  header.topbar h1 { font-size: 15px; }
+
+  /* Botón ⓘ chico y redondo (antes se agrandaba como un botón común) */
+  .info-btn { min-height: 22px; height: 22px; min-width: 26px; width: auto; padding: 0 7px; font-size: 13px; margin-left: 6px; }
+
+  /* Navegación de día: ‹ fecha › siempre en una sola fila */
+  .plan-nav-dia { flex-wrap: nowrap; gap: 6px; align-items: center; width: 100%; }
+  .plan-nav-dia > div, .plan-nav-dia > .field { flex: 1 1 auto; min-width: 0; }
+  .plan-nav-dia input[type="date"] { flex: 1 1 auto; width: auto; min-width: 0; }
+  .plan-nav-dia button { flex: none; min-width: 42px; padding: 6px 8px; }
+  .row.between > .plan-nav-dia { order: 3; flex-basis: 100%; }
+
+  /* Botones de texto sueltos: con borde suave para que se vea que se tocan */
+  button.ghost { border: 1px solid var(--border); background: var(--panel); border-radius: 10px; }
+  .panel .row > button.ghost, .panel .actions > button.ghost { flex: 1 1 auto; }
+
+  /* Barra inferior: los nombres largos pasan a dos líneas en vez de cortarse */
+  nav.tabs button { white-space: normal; text-overflow: clip; overflow: visible; line-height: 1.15; min-width: 78px; max-width: 104px; }
+}
