@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.3.1
+- "Importar desde plan diario" ahora sincroniza el día: agrega lo nuevo, saca lo que ya no está en el plan diario y actualiza m³ y bomba. Solo toca filas que vinieron del plan diario (Torre); Basamento, lo cargado a mano o desde Excel y lo que ya tiene remitos no se tocan. Muestra el resumen antes de aplicar.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.3.0
 - Plan del día: botón "Importar desde plan diario" (carga al plan del día elegido todos los elementos del Plan de llenado de la torre, con el mismo control de la planta y el hormigón). El link al Plan de llenado pasó a un recuadro aparte debajo.
 

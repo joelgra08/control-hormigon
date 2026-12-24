@@ -401,9 +401,13 @@ async function plantaImportarDesdeURL() {
   plantaMostrarImport();
 }
 
+const fmtM = (n) => String(planR2(n || 0)).replace(".", ",");
+
 function plantaRevisarImport(d) {
-  const errores = [], nuevas = [], saltear = [];
+  const errores = [], nuevas = [], saltear = [], actualizar = [], sacar = [], avisos = [];
   const vistos = new Set();
+  const claves = new Set();
+  const delDiaImp = state.planDia.filter((r) => r.fecha === d.fecha && r.observaciones === "Desde el plan de llenado");
   const misma = (nom, cota) => (r, campo) => plantaNorm(r.nomenclatura) === nom && Math.abs((r[campo] ?? -9999) - cota) < 0.001;
   const elemCat = (cod) => state.catalogo.elementos.find((x) => (x.codigo || "").toUpperCase() === cod);
   if (!planCuadrillaTorre()) errores.push("Falta una cuadrilla con grupo Torre en Referencias → Cuadrillas.");
@@ -415,6 +419,7 @@ function plantaRevisarImport(d) {
     if (!niv) { errores.push(`${nombre}: falta el nivel N${it.n} en el plano de la app. Cargalo primero.`); continue; }
     const nom = plantaNomenclatura(base, niv), norm = plantaNorm(nom);
     const clave = norm + "@" + niv.nci;
+    claves.add(clave);
     if (vistos.has(clave)) continue;
     vistos.add(clave);
     const elem = elemCat(PLANTA_COD_ELEMENTO[base.tipo]);
@@ -422,14 +427,26 @@ function plantaRevisarImport(d) {
     const horm = plantaHormigon(base.tipo, niv);
     if (!planHormigonesCatalogo().some((h) => h.codigo === horm)) { errores.push(`${nom}: falta el hormigón ${horm} en Referencias.`); continue; }
     const eq = misma(norm, niv.nci);
+    const filas = state.planDia.filter((r) => eq(r, "cota"));
+    const hoyF = filas.find((r) => r.fecha === d.fecha);
+    if (hoyF) {
+      // Ya está en el plan de ese día: solo se actualiza si vino del plan diario y no tiene remitos repartidos.
+      if (hoyF.observaciones === "Desde el plan de llenado" && !hoyF.cargado) {
+        const nv = plantaFilaNueva(base, niv, elem, d.fecha, hoyF.orden, !!it.b, hoyF.observaciones, it.m != null ? it.m : null);
+        const cambios = [];
+        if (Math.abs((hoyF.m3 || 0) - nv.m3) > 0.004) cambios.push(`${fmtM(hoyF.m3)} → ${fmtM(nv.m3)} m³`);
+        if (!!hoyF.bombeado !== !!it.b) cambios.push(`${hoyF.bombeado ? "Bomba" : "Grúa"} → ${it.b ? "Bomba" : "Grúa"}`);
+        if (cambios.length) actualizar.push({ fila: { ...hoyF, m3: nv.m3, areaM2: nv.areaM2, bombeado: !!it.b }, nom, cambios: cambios.join(", ") });
+        else saltear.push(nom);
+      } else saltear.push(nom);
+      continue;
+    }
     const lin = state.lineas.find((l) => eq(l, "nivelFondo"));
     if (lin) {
       const rem = byId(state.remitos, lin.remitoId);
       errores.push(`${nom}: ya se llenó${rem ? " el " + fmtFechaCorta(rem.fecha) : ""} (tiene remitos cargados).`);
       continue;
     }
-    const filas = state.planDia.filter((r) => eq(r, "cota"));
-    if (filas.some((r) => r.fecha === d.fecha)) { saltear.push(nom); continue; }
     const otra = filas.find((r) => r.fecha !== d.fecha);
     if (otra) {
       errores.push(otra.cargado ? `${nom}: ya se llenó el ${fmtFechaCorta(otra.fecha)}.` :
@@ -438,7 +455,14 @@ function plantaRevisarImport(d) {
     }
     nuevas.push({ base, niv, elem, nom, bombeado: !!it.b, m3: it.m != null ? it.m : null });
   }
-  return { fecha: d.fecha, errores, nuevas, saltear };
+  // Lo que estaba importado del plan diario y ya no está en él (solo Torre importada; Basamento y lo manual no se tocan).
+  for (const r of delDiaImp) {
+    const clave = plantaNorm(r.nomenclatura) + "@" + r.cota;
+    if (claves.has(clave)) continue;
+    if (r.cargado) avisos.push(`${r.nomenclatura}: el plan diario ya no lo tiene, pero tiene remitos repartidos; no se toca.`);
+    else sacar.push({ fila: r, nom: r.nomenclatura });
+  }
+  return { fecha: d.fecha, errores, nuevas, saltear, actualizar, sacar, avisos };
 }
 
 function plantaMostrarImport() {
@@ -453,35 +477,54 @@ function plantaMostrarImport() {
     $("#btnImpConfirmar").style.display = "none";
   } else {
     const m3 = imp.nuevas.reduce((s, x) => s + (x.m3 != null ? x.m3 : x.base.m3), 0);
-    $("#impPlanResumen").textContent = imp.nuevas.length
-      ? `Se van a cargar ${imp.nuevas.length} elemento${imp.nuevas.length === 1 ? "" : "s"} al plan del ${fmtFechaCorta(imp.fecha)} (${fmt(m3)} m³). Después solo queda cargar los remitos.`
-      : `Todo lo de ese día ya estaba en el plan del ${fmtFechaCorta(imp.fecha)}. No hay nada nuevo para cargar.`;
+    const partes = [];
+    if (imp.nuevas.length) partes.push(`se agregan ${imp.nuevas.length} (${fmt(m3)} m³)`);
+    if (imp.sacar.length) partes.push(`se sacan ${imp.sacar.length}`);
+    if (imp.actualizar.length) partes.push(`se actualizan ${imp.actualizar.length}`);
+    const hayCambios = partes.length > 0;
+    $("#impPlanResumen").textContent = hayCambios
+      ? `Plan del ${fmtFechaCorta(imp.fecha)}: ${partes.join(", ")}. Basamento, lo cargado a mano o desde Excel y lo que ya tiene remitos no se tocan.`
+      : `El plan del ${fmtFechaCorta(imp.fecha)} ya está igual que el plan diario. No hay nada para cambiar.`;
     if (imp.nuevas.length) lista.appendChild(el("table", { class: "plan-resumen" }, [
-      el("tr", {}, ["Elemento", "m³", "Hormigón", "Colocación"].map((h) => el("th", {}, h))),
+      el("tr", {}, ["Se agregan", "m³", "Hormigón", "Colocación"].map((h) => el("th", {}, h))),
       ...imp.nuevas.map((x) => el("tr", {}, [el("td", {}, x.nom), el("td", {}, fmt(x.m3 != null ? x.m3 : x.base.m3)), el("td", {}, plantaHormigon(x.base.tipo, x.niv)), el("td", {}, x.bombeado ? "Bomba" : "Grúa")])),
     ]));
-    if (imp.saltear.length) lista.appendChild(el("p", { class: "hint" }, `Ya estaban en el plan de ese día y no se duplican: ${imp.saltear.join(", ")}.`));
-    $("#btnImpConfirmar").style.display = imp.nuevas.length ? "" : "none";
+    if (imp.actualizar.length) lista.appendChild(el("table", { class: "plan-resumen" }, [
+      el("tr", {}, ["Se actualizan", "Cambio"].map((h) => el("th", {}, h))),
+      ...imp.actualizar.map((x) => el("tr", {}, [el("td", {}, x.nom), el("td", {}, x.cambios)])),
+    ]));
+    if (imp.sacar.length) lista.appendChild(el("table", { class: "plan-resumen" }, [
+      el("tr", {}, [el("th", {}, "Se sacan (ya no están en el plan diario)")]),
+      ...imp.sacar.map((x) => el("tr", {}, [el("td", {}, x.nom)])),
+    ]));
+    if (imp.avisos.length) lista.appendChild(el("p", { class: "hint" }, imp.avisos.join(" ")));
+    $("#btnImpConfirmar").textContent = "Aplicar cambios";
+    $("#btnImpConfirmar").style.display = hayCambios ? "" : "none";
   }
   openModal("#modalImportarPlan");
 }
 
 async function plantaConfirmarImport() {
   const imp = plantaImport;
-  if (!imp || imp.errores.length || !imp.nuevas.length) return closeModal("#modalImportarPlan");
+  if (!imp || imp.errores.length || !(imp.nuevas.length || imp.sacar.length || imp.actualizar.length)) return closeModal("#modalImportarPlan");
   const btn = $("#btnImpConfirmar");
   btn.disabled = true;
   try {
     const delDia = state.planDia.filter((r) => r.fecha === imp.fecha);
     let orden = delDia.length ? Math.max(...delDia.map((f) => f.orden)) : 0;
     const filas = imp.nuevas.map((x) => plantaFilaNueva(x.base, x.niv, x.elem, imp.fecha, ++orden, x.bombeado, "Desde el plan de llenado", x.m3));
-    await DB.bulkPut("planDia", filas);
+    if (filas.length) await DB.bulkPut("planDia", filas);
+    if (imp.actualizar.length) await DB.bulkPut("planDia", imp.actualizar.map((x) => x.fila));
+    for (const x of imp.sacar) await DB.delete("planDia", x.fila.id);
+    const idsSacar = new Set(imp.sacar.map((x) => x.fila.id));
+    const act = new Map(imp.actualizar.map((x) => [x.fila.id, x.fila]));
+    state.planDia = state.planDia.filter((r) => !idsSacar.has(r.id)).map((r) => act.get(r.id) || r);
     state.planDia.push(...filas);
     state.planFecha = imp.fecha;
     closeModal("#modalImportarPlan");
     showTab("plan");
     renderPlanDia();
-    toast(`Cargado al plan del ${fmtFechaCorta(imp.fecha)}: ${filas.length} elemento${filas.length === 1 ? "" : "s"}.`, "ok");
+    toast(`Plan del ${fmtFechaCorta(imp.fecha)} al día: +${filas.length}, −${imp.sacar.length}, ~${imp.actualizar.length}.`, "ok");
   } catch (err) {
     toast("No se pudo cargar al plan. Probá de nuevo.", "error");
   } finally {
