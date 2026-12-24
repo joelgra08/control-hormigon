@@ -5,7 +5,7 @@
    a los que se aplicó ese hormigón).
    =========================================================== */
 
-const APP_VERSION = "3.2.0";
+const APP_VERSION = "3.2.1";
 const URL_APP_OFICIAL = "https://joelgra08.github.io/control-hormigon/";
 
 // ---------- Bloqueo de versiones viejas ----------
@@ -607,8 +607,11 @@ function bindNavMini() {
   b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alternar(); } });
 }
 
+// Nombres cortos para la barra inferior del celular
+const NAV_CORTOS = { plan: "Plan", remitos: "Remitos", programacion: "Programación", tarjeta: "Tarjeta", resumen: "Resumen", probetas: "Probetas", personal: "Personal", hierro: "Hierro", armaduras: "Armaduras", exportar: "Exportar", catalogo: "Referencias" };
 function bindTabs() {
   bindNavMini();
+  $all("nav.tabs button").forEach((b) => { b.dataset.corto = NAV_CORTOS[b.dataset.tab] || b.textContent.trim(); });
   $all("nav.tabs button").forEach((btn) => {
     btn.addEventListener("click", () => showTab(btn.dataset.tab));
   });
@@ -746,11 +749,15 @@ function compactarHints() {
   };
   const ocultar = () => { globo.style.display = "none"; };
   $all("p.hint").forEach((p) => {
-    if (p.dataset.compacto || p.id || p.closest(".modal-backdrop")) return;
+    if (p.dataset.compacto || p.style.display === "none" || p.closest(".modal-backdrop")) return;
     const texto = p.textContent.trim();
     if (texto.length <= 110) return;
+    // El ⓘ va siempre pegado al título de su recuadro, no suelto abajo
     const prev = p.previousElementSibling;
-    const host = prev && /^H[23]$/.test(prev.tagName) ? prev : null;
+    let host = null;
+    if (prev && /^H[23]$/.test(prev.tagName)) host = prev;
+    else if (prev && prev.querySelector) host = prev.querySelector("h2, h3");
+    if (!host) { const pan = p.closest(".panel"); host = pan ? pan.querySelector("h2, h3") : null; }
     const btn = el("button", { type: "button", class: "info-btn", "aria-label": texto }, "ⓘ");
     p.style.display = "none";
     btn.addEventListener("mouseenter", () => mostrar(btn, texto));

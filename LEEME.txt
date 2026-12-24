@@ -2,6 +2,9 @@ CONTROL DE HORMIGÓN — App en la nube (multiusuario)
 ==============================================
 Versión 2.27.0
 
+QUÉ CAMBIÓ EN LA VERSIÓN 3.2.1
+- El ⓘ aparece siempre al lado del título de su recuadro. La ayuda larga de Programación queda detrás del ⓘ. En el celular la barra inferior muestra el ícono con un nombre corto.
+
 QUÉ CAMBIÓ EN LA VERSIÓN 3.2.0
 - Celular: fechas y horas ya no se salen de su columna; el título del cabezal se lee completo; la navegación de días queda en una fila; los botones de texto tienen borde; los nombres de la barra inferior pasan a dos líneas; el ⓘ es chico.
 
